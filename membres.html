@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Membres (GPOEC07)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <div class="flex-between mb-6">
+        <h1 class="page-title">👥 Membres</h1>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" onclick="exportMembres()">📥 Export CSV</button>
+          <button class="btn btn-primary" onclick="showMembreForm()">➕ Ajouter un membre</button>
+        </div>
+      </div>
+
+      <!-- Filtres -->
+      <div class="card mb-5">
+        <div class="card-body">
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" class="form-control" placeholder="Nom, prénom, téléphone..."
+                oninput="debounce(loadMembres, 400)()">
+            </div>
+            <div class="filter-group">
+              <select id="filterStatut" class="form-control" onchange="loadMembres()">
+                <option value="">Tous statuts</option>
+                <option value="actif">Actif</option>
+                <option value="inactif">Inactif</option>
+                <option value="suspendu">Suspendu</option>
+                <option value="exclu">Exclu</option>
+              </select>
+              <select id="filterSexe" class="form-control" onchange="loadMembres()">
+                <option value="">Tous genres</option>
+                <option value="M">Masculin</option>
+                <option value="F">Féminin</option>
+              </select>
+              <select id="filterType" class="form-control" onchange="loadMembres()">
+                <option value="">Tous types</option>
+                <option value="fondateur">Fondateur</option>
+                <option value="ordinaire">Ordinaire</option>
+                <option value="adherent">Adhérent</option>
+                <option value="beneficiaire">Bénéficiaire</option>
+              </select>
+              <button class="btn btn-outline-secondary btn-sm" onclick="resetMemberFilters()">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vue sélection -->
+      <div class="flex-between mb-4">
+        <span class="text-muted text-sm" id="membresCount"></span>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-secondary" id="viewTableBtn" onclick="setView('table')" title="Vue tableau">📋</button>
+          <button class="btn btn-sm btn-outline-primary active" id="viewCardBtn" onclick="setView('cards')" title="Vue cards">📇</button>
+        </div>
+      </div>
+
+      <!-- Conteneur membres -->
+      <div id="membresContainer">
+        <div class="empty-state"><div class="spinner spinner-lg"></div></div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="d-flex justify-between align-center mt-5" id="membresPagination" style="display:none!important">
+        <span class="pagination-info" id="membresPagInfo"></span>
+        <div id="membresPagBtns"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Ajout/Édition Membre -->
+<div class="modal-overlay" id="modalMembre">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modalMembreTitle">➕ Ajouter un membre</h4>
+      <button class="modal-close" data-modal-close="modalMembre">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="membreForm" novalidate>
+        <input type="hidden" name="code" id="membreCode">
+        <input type="hidden" name="organisation_code" id="membreOrgCode">
+
+        <div class="section-title mb-4">👤 Identité</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom <span class="required">*</span></label>
+            <input type="text" name="prenom" class="form-control" placeholder="Prénom" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom <span class="required">*</span></label>
+            <input type="text" name="nom" class="form-control" placeholder="Nom de famille" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date de naissance</label>
+            <input type="date" name="date_naissance" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sexe <span class="required">*</span></label>
+            <select name="sexe" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="M">Masculin</option>
+              <option value="F">Féminin</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Lieu de naissance</label>
+            <input type="text" name="lieu_naissance" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nationalité</label>
+            <input type="text" name="nationalite" class="form-control" placeholder="Malienne, Burkinabé...">
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-title mb-4">📞 Contact</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Téléphone <span class="required">*</span></label>
+            <input type="tel" name="telephone" class="form-control" placeholder="+223 XX XX XX XX" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" placeholder="membre@email.com">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Ville</label>
+            <input type="text" name="ville" class="form-control" placeholder="Bamako, Ouagadougou...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quartier</label>
+            <input type="text" name="quartier" class="form-control">
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-title mb-4">💼 Adhésion</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Type membre</label>
+            <select name="type_membre" class="form-control">
+              <option value="ordinaire">Ordinaire</option>
+              <option value="fondateur">Fondateur</option>
+              <option value="adherent">Adhérent</option>
+              <option value="beneficiaire">Bénéficiaire</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fonction / Rôle</label>
+            <input type="text" name="fonction" class="form-control" placeholder="Président, Trésorier...">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date d'adhésion</label>
+            <input type="date" name="date_adhesion" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Profession</label>
+            <input type="text" name="profession" class="form-control" placeholder="Commerçant, Enseignant...">
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalMembre">Annuler</button>
+      <button class="btn btn-primary" onclick="saveMembre()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Changement de statut -->
+<div class="modal-overlay" id="modalStatut">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h4 class="modal-title">🔄 Changer le statut</h4>
+      <button class="modal-close" data-modal-close="modalStatut">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nouveau statut</label>
+        <select id="nouveauStatut" class="form-control">
+          <option value="actif">Actif</option>
+          <option value="suspendu">Suspendu</option>
+          <option value="exclu">Exclu</option>
+          <option value="inactif">Inactif</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Motif <span class="required">*</span></label>
+        <textarea id="motifStatut" class="form-control" rows="3" placeholder="Motif du changement..."></textarea>
+      </div>
+      <input type="hidden" id="statutMembreCode">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalStatut">Annuler</button>
+      <button class="btn btn-primary" onclick="appliquerStatut()">✅ Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/membres.js"></script>
+<script>
+let currentView = 'cards';
+let currentPage = 1;
+const orgCode = getUrlParam('org') || getUserOrgCode && getUserOrgCode();
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  if (orgCode) document.getElementById('membreOrgCode').value = orgCode;
+  await loadMembres();
+});
+
+async function loadMembres(page) {
+  page = page || 1;
+  currentPage = page;
+  const search = document.getElementById('searchInput').value.trim();
+  const statut = document.getElementById('filterStatut').value;
+  const sexe   = document.getElementById('filterSexe').value;
+  const type   = document.getElementById('filterType').value;
+
+  try {
+    const resp = await api.get('/membres', {
+      organisation: orgCode || '', page, per_page: 20,
+      search, statut, sexe, type_membre: type
+    });
+    const data = resp?.data?.items || resp?.data || [];
+    const pag  = resp?.data?.pagination || { current_page: 1, total_pages: 1, total: data.length };
+
+    document.getElementById('membresCount').textContent = `${pag.total || data.length} membre(s) trouvé(s)`;
+
+    if (currentView === 'cards') renderMembresCards(data);
+    else renderMembresTable(data);
+
+    // Pagination
+    const pagEl = document.getElementById('membresPagination');
+    if (pag.total_pages > 1) {
+      pagEl.style.display = 'flex';
+      document.getElementById('membresPagInfo').textContent = `Page ${pag.current_page} / ${pag.total_pages}`;
+      const btnsEl = document.getElementById('membresPagBtns');
+      btnsEl.innerHTML = '';
+      btnsEl.appendChild(paginate(pag.current_page, pag.total_pages, loadMembres));
+    }
+  } catch {
+    renderDemoMembres();
+  }
+}
+
+function renderMembresCards(membres) {
+  const container = document.getElementById('membresContainer');
+  if (!membres.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><h3>Aucun membre trouvé</h3></div>`;
+    return;
+  }
+
+  const badgeMap = { actif: 'badge-success', inactif: 'badge-secondary', suspendu: 'badge-warning', exclu: 'badge-danger' };
+
+  container.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+      ${membres.map(m => `
+        <div class="member-card" style="flex-direction:column;cursor:pointer"
+          onclick="window.location.href='membre-detail.html?code=${m.code}'">
+          <div class="d-flex align-center gap-3">
+            <div class="member-avatar">
+              ${m.photo ? `<img src="${m.photo}" alt="${m.prenom}">` : `${(m.prenom||'').charAt(0)}${(m.nom||'').charAt(0)}`}
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="fw-medium text-truncate">${m.prenom || ''} ${m.nom || ''}</div>
+              <div class="text-xs text-muted">${m.fonction || m.type_membre || 'Membre'}</div>
+            </div>
+            <span class="badge ${badgeMap[m.statut] || 'badge-secondary'}">${m.statut || '—'}</span>
+          </div>
+          <div class="d-flex gap-3 mt-3" style="font-size:var(--font-size-xs);color:var(--color-text-muted)">
+            <span>📞 ${formatPhone(m.telephone)}</span>
+            ${m.date_adhesion ? `<span>📅 ${formatDate(m.date_adhesion)}</span>` : ''}
+          </div>
+          <div class="d-flex gap-2 mt-3 justify-end">
+            <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation();window.location.href='membre-detail.html?code=${m.code}'">👁️ Voir</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="event.stopPropagation();showMembreForm('${m.code}')">✏️ Modifier</button>
+            <button class="btn btn-sm btn-outline-warning" onclick="event.stopPropagation();ouvrirStatut('${m.code}')">🔄</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderMembresTable(membres) {
+  const container = document.getElementById('membresContainer');
+  if (!membres.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><h3>Aucun membre trouvé</h3></div>`;
+    return;
+  }
+
+  const badgeMap = { actif: 'badge-success', inactif: 'badge-secondary', suspendu: 'badge-warning', exclu: 'badge-danger' };
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="table-wrapper">
+        <table class="table table-hover table-striped">
+          <thead><tr><th>Membre</th><th>Téléphone</th><th>Fonction</th><th>Adhésion</th><th>Statut</th><th class="actions-col">Actions</th></tr></thead>
+          <tbody>
+            ${membres.map(m => `
+              <tr>
+                <td>
+                  <div class="d-flex align-center gap-3">
+                    <div class="member-avatar" style="width:36px;height:36px;font-size:13px">
+                      ${(m.prenom||'').charAt(0)}${(m.nom||'').charAt(0)}
+                    </div>
+                    <div>
+                      <div class="text-sm fw-medium">${m.prenom} ${m.nom}</div>
+                      <div class="text-xs text-muted">${m.num_membre || m.code || ''}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-sm">${formatPhone(m.telephone)}</td>
+                <td class="text-sm">${m.fonction || '—'}</td>
+                <td class="text-sm text-muted">${formatDate(m.date_adhesion)}</td>
+                <td><span class="badge ${badgeMap[m.statut]||'badge-secondary'}">${m.statut||'—'}</span></td>
+                <td class="actions-col">
+                  <div class="d-flex gap-1 justify-end">
+                    <a href="membre-detail.html?code=${m.code}" class="btn btn-sm btn-outline-primary btn-icon" title="Voir">👁️</a>
+                    <button class="btn btn-sm btn-outline-secondary btn-icon" title="Modifier" onclick="showMembreForm('${m.code}')">✏️</button>
+                    <button class="btn btn-sm btn-outline-warning btn-icon" title="Changer statut" onclick="ouvrirStatut('${m.code}')">🔄</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function setView(view) {
+  currentView = view;
+  document.getElementById('viewTableBtn').classList.toggle('btn-outline-primary', view === 'table');
+  document.getElementById('viewCardBtn').classList.toggle('btn-outline-primary', view === 'cards');
+  loadMembres(currentPage);
+}
+
+function showMembreForm(code) {
+  document.getElementById('membreCode').value = code || '';
+  document.getElementById('membreForm').reset();
+  document.getElementById('modalMembreTitle').textContent = code ? '✏️ Modifier le membre' : '➕ Ajouter un membre';
+  if (orgCode) document.getElementById('membreOrgCode').value = orgCode;
+  if (code) loadMembreForEdit(code);
+  showModal('modalMembre');
+}
+
+async function loadMembreForEdit(code) {
+  try {
+    const resp = await api.get(`/membres/${code}`);
+    if (resp?.success) fillForm('membreForm', resp.data);
+  } catch {}
+}
+
+async function saveMembre() {
+  if (!validateForm('membreForm')) return;
+  const data = getFormData('membreForm');
+  const code = data.code;
+  try {
+    if (code) {
+      await api.put(`/membres/${code}`, data);
+      showToast('Membre modifié !', 'success');
+    } else {
+      await api.post('/membres', data);
+      showToast('Membre ajouté !', 'success');
+    }
+    hideModal('modalMembre');
+    await loadMembres(currentPage);
+  } catch { showToast('Erreur lors de l\'enregistrement.', 'error'); }
+}
+
+function ouvrirStatut(code) {
+  document.getElementById('statutMembreCode').value = code;
+  document.getElementById('motifStatut').value = '';
+  showModal('modalStatut');
+}
+
+async function appliquerStatut() {
+  const code   = document.getElementById('statutMembreCode').value;
+  const statut = document.getElementById('nouveauStatut').value;
+  const motif  = document.getElementById('motifStatut').value.trim();
+  if (!motif) { showToast('Le motif est obligatoire.', 'warning'); return; }
+  try {
+    await api.put(`/membres/${code}/statut`, { statut, motif });
+    hideModal('modalStatut');
+    showToast('Statut mis à jour !', 'success');
+    await loadMembres(currentPage);
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function resetMemberFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterStatut').value = '';
+  document.getElementById('filterSexe').value = '';
+  document.getElementById('filterType').value = '';
+  loadMembres(1);
+}
+
+function exportMembres() {
+  showToast('Export en cours...', 'info');
+  api.get('/membres', { organisation: orgCode || '', per_page: 9999 })
+    .then(resp => {
+      const data = resp?.data?.items || resp?.data || [];
+      exportCSV([
+        { key: 'prenom', label: 'Prénom' },
+        { key: 'nom', label: 'Nom' },
+        { key: 'telephone', label: 'Téléphone' },
+        { key: 'email', label: 'Email' },
+        { key: 'sexe', label: 'Sexe' },
+        { key: 'fonction', label: 'Fonction' },
+        { key: 'statut', label: 'Statut' },
+        { key: 'date_adhesion', label: 'Date adhésion' },
+      ], data, 'membres.csv');
+    });
+}
+
+function renderDemoMembres() {
+  renderMembresCards([
+    { code: 'M001', prenom: 'Aminata', nom: 'Diallo', telephone: '+22376543210', fonction: 'Présidente', statut: 'actif', date_adhesion: '2022-01-15' },
+    { code: 'M002', prenom: 'Boubacar', nom: 'Traoré', telephone: '+22365432109', fonction: 'Trésorier', statut: 'actif', date_adhesion: '2022-02-20' },
+    { code: 'M003', prenom: 'Fatoumata', nom: 'Konaté', telephone: '+22354321098', fonction: 'Secrétaire', statut: 'actif', date_adhesion: '2022-03-10' },
+    { code: 'M004', prenom: 'Ibrahim', nom: 'Coulibaly', telephone: '+22343210987', fonction: 'Membre', statut: 'suspendu', date_adhesion: '2022-04-05' },
+  ]);
+  document.getElementById('membresCount').textContent = '4 membre(s) (démonstration)';
+}
+</script>
+</body>
+</html>

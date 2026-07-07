@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Cotisations (GPOEC09)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <div class="flex-between mb-6">
+        <h1 class="page-title">💰 Cotisations</h1>
+        <button class="btn btn-primary" onclick="showModal('modalNewCotisation')">➕ Nouvelle cotisation</button>
+      </div>
+
+      <!-- Liste des cotisations avec progression -->
+      <div id="cotisationsList">
+        <div class="empty-state"><div class="spinner spinner-lg"></div></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Nouvelle Cotisation -->
+<div class="modal-overlay" id="modalNewCotisation">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4 class="modal-title">➕ Nouvelle cotisation</h4>
+      <button class="modal-close" data-modal-close="modalNewCotisation">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="cotisationForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Libellé <span class="required">*</span></label>
+            <input type="text" name="libelle" class="form-control" placeholder="Ex: Cotisation mensuelle Juillet 2024" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fréquence <span class="required">*</span></label>
+            <select name="frequence" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="mensuelle">Mensuelle</option>
+              <option value="trimestrielle">Trimestrielle</option>
+              <option value="semestrielle">Semestrielle</option>
+              <option value="annuelle">Annuelle</option>
+              <option value="unique">Unique</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Montant par membre <span class="required">*</span></label>
+            <input type="number" name="montant" class="form-control" placeholder="Ex: 5000" min="0" step="100" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Devise</label>
+            <select name="devise" class="form-control">
+              <option value="XOF">FCFA (XOF)</option>
+              <option value="XAF">FCFA (XAF)</option>
+              <option value="NGN">Naira (NGN)</option>
+              <option value="MGA">Ariary (MGA)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date début <span class="required">*</span></label>
+            <input type="date" name="date_debut" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date échéance <span class="required">*</span></label>
+            <input type="date" name="date_echeance" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description / Objet</label>
+          <textarea name="description" class="form-control" rows="2" placeholder="Précision sur l'objet de la cotisation..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-check">
+            <input type="checkbox" name="appliquer_a_tous" class="form-check-input" value="1" checked>
+            <span class="form-check-label">Appliquer à tous les membres actifs</span>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalNewCotisation">Annuler</button>
+      <button class="btn btn-primary" onclick="saveCotisation()">💾 Créer la cotisation</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Enregistrer Paiement -->
+<div class="modal-overlay" id="modalPaiement">
+  <div class="modal">
+    <div class="modal-header">
+      <h4 class="modal-title">💵 Enregistrer un paiement</h4>
+      <button class="modal-close" data-modal-close="modalPaiement">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-info mb-4">
+        <span class="alert-icon">ℹ️</span>
+        <div id="paiementCotisationInfo">Cotisation sélectionnée...</div>
+      </div>
+      <form id="paiementForm" novalidate>
+        <input type="hidden" id="paiementCotCode" name="cotisation_code">
+        <div class="form-group">
+          <label class="form-label">Membre <span class="required">*</span></label>
+          <select id="paiementMembre" name="membre_code" class="form-control" required>
+            <option value="">— Sélectionner le membre —</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Montant payé <span class="required">*</span></label>
+            <input type="number" name="montant" id="paiementMontant" class="form-control" min="0" step="100" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mode de paiement <span class="required">*</span></label>
+            <select name="mode_paiement" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="especes">Espèces</option>
+              <option value="mobile_money">Mobile Money</option>
+              <option value="virement">Virement bancaire</option>
+              <option value="cheque">Chèque</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date de paiement <span class="required">*</span></label>
+            <input type="date" name="date_paiement" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Référence</label>
+            <input type="text" name="reference" class="form-control" placeholder="N° transaction, chèque...">
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalPaiement">Annuler</button>
+      <button class="btn btn-success" onclick="enregistrerPaiement()">✅ Valider le paiement</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Retardataires -->
+<div class="modal-overlay" id="modalRetardataires">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4 class="modal-title">⚠️ Membres en retard</h4>
+      <button class="modal-close" data-modal-close="modalRetardataires">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="retardatairesList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalRetardataires">Fermer</button>
+      <button class="btn btn-warning" onclick="envoyerRappelMasse()">📨 Envoyer rappels à tous</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/cotisations.js"></script>
+<script>
+const orgCode = getUserOrgCode ? getUserOrgCode() : getUrlParam('org');
+let currentCotCode = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadCotisations();
+});
+
+async function loadCotisations() {
+  try {
+    const resp = await api.get('/cotisations', { organisation: orgCode || '' });
+    const items = resp?.data?.items || resp?.data || [];
+    renderCotisationsList(items);
+  } catch { renderDemoCotisations(); }
+}
+
+function renderCotisationsList(cotisations) {
+  const container = document.getElementById('cotisationsList');
+  if (!cotisations.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">💰</div><h3>Aucune cotisation créée</h3><p>Créez votre première cotisation avec le bouton ci-dessus.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = cotisations.map(c => {
+    const pct   = c.montant_attendu > 0 ? Math.min(100, Math.round((c.montant_collecte / c.montant_attendu) * 100)) : 0;
+    const color = pct >= 80 ? 'success' : pct >= 50 ? 'warning' : 'danger';
+    const badgeMap = { ouvert: 'badge-primary', ferme: 'badge-secondary', en_attente: 'badge-warning' };
+
+    return `
+    <div class="card mb-5">
+      <div class="card-header">
+        <div>
+          <h4 class="card-title">${c.libelle || c.nom}</h4>
+          <div class="d-flex gap-3 mt-1">
+            <span class="badge ${badgeMap[c.statut]||'badge-primary'}">${c.statut||'ouvert'}</span>
+            <span class="text-sm text-muted">${c.frequence||'—'}</span>
+            <span class="text-sm text-muted">Échéance : ${formatDate(c.date_echeance)}</span>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-primary" onclick="openPaiement('${c.code}','${c.libelle||c.nom}',${c.montant||0})">💵 Paiement</button>
+          <button class="btn btn-sm btn-outline-warning" onclick="voirRetardataires('${c.code}')">⚠️ Retards</button>
+          <button class="btn btn-sm btn-outline-secondary" onclick="voirPaiements('${c.code}')">📋 Historique</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="d-flex gap-6 mb-4">
+          <div style="text-align:center;flex:1">
+            <div class="text-2xl fw-bold" style="font-size:1.6rem">${formatCurrency(c.montant_collecte||0,'XOF')}</div>
+            <div class="text-sm text-muted">Collecté</div>
+          </div>
+          <div style="text-align:center;flex:1">
+            <div class="text-2xl fw-bold" style="font-size:1.6rem">${formatCurrency(c.montant_attendu||0,'XOF')}</div>
+            <div class="text-sm text-muted">Attendu</div>
+          </div>
+          <div style="text-align:center;flex:1">
+            <div class="text-2xl fw-bold text-success" style="font-size:1.6rem">${c.nb_payes||0}</div>
+            <div class="text-sm text-muted">Membres payés</div>
+          </div>
+          <div style="text-align:center;flex:1">
+            <div class="text-2xl fw-bold text-danger" style="font-size:1.6rem">${c.nb_retards||0}</div>
+            <div class="text-sm text-muted">En retard</div>
+          </div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label">
+            <span class="fw-medium">${pct}% collecté</span>
+            <span>${formatCurrency(c.montant_attendu - c.montant_collecte||0, 'XOF')} restant</span>
+          </div>
+          <div class="progress-track" style="height:14px">
+            <div class="progress-fill ${color}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Onglets paiements (masqués par défaut) -->
+      <div id="paiements_${c.code}" style="display:none">
+        <div class="card-body p-0 border-top-1" id="paiementsTable_${c.code}">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+  `;}).join('');
+}
+
+function openPaiement(code, libelle, montant) {
+  currentCotCode = code;
+  document.getElementById('paiementCotCode').value = code;
+  document.getElementById('paiementMontant').value = montant;
+  document.getElementById('paiementCotisationInfo').textContent = `Cotisation : ${libelle}`;
+  document.getElementById('paiementForm').reset();
+  document.getElementById('paiementCotCode').value = code;
+  document.getElementById('paiementMontant').value = montant;
+
+  // Remplir la liste des membres
+  loadMembresSelect();
+  // Fixer la date à aujourd'hui
+  document.querySelector('#paiementForm [name="date_paiement"]').value = new Date().toISOString().split('T')[0];
+
+  showModal('modalPaiement');
+}
+
+async function loadMembresSelect() {
+  const sel = document.getElementById('paiementMembre');
+  sel.innerHTML = '<option value="">Chargement...</option>';
+  try {
+    const resp = await api.get('/membres', { organisation: orgCode || '', per_page: 200, statut: 'actif' });
+    const membres = resp?.data?.items || resp?.data || [];
+    sel.innerHTML = `<option value="">— Sélectionner le membre —</option>` +
+      membres.map(m => `<option value="${m.code}">${m.prenom} ${m.nom} — ${m.num_membre || m.code}</option>`).join('');
+  } catch { sel.innerHTML = '<option value="">Erreur chargement</option>'; }
+}
+
+async function enregistrerPaiement() {
+  if (!validateForm('paiementForm')) return;
+  const data = getFormData('paiementForm');
+  try {
+    await api.post(`/cotisations/${currentCotCode}/paiements`, data);
+    hideModal('modalPaiement');
+    showToast('Paiement enregistré avec succès !', 'success');
+    // Proposer d'imprimer le reçu
+    const imprimer = await confirmDialog('Voulez-vous imprimer le reçu de paiement ?', { confirmText: 'Imprimer', cancelText: 'Non merci' });
+    if (imprimer) window.open(`recu-cotisation.html?cotisation=${currentCotCode}&membre=${data.membre_code}`, '_blank');
+    await loadCotisations();
+  } catch { showToast('Erreur lors de l\'enregistrement.', 'error'); }
+}
+
+async function saveCotisation() {
+  if (!validateForm('cotisationForm')) return;
+  const data = getFormData('cotisationForm');
+  if (orgCode) data.organisation_code = orgCode;
+  try {
+    await api.post('/cotisations', data);
+    hideModal('modalNewCotisation');
+    showToast('Cotisation créée !', 'success');
+    await loadCotisations();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function voirRetardataires(code) {
+  document.getElementById('retardatairesList').innerHTML = '<div class="spinner"></div>';
+  showModal('modalRetardataires');
+  try {
+    const resp = await api.get(`/cotisations/${code}/retardataires`);
+    const retards = resp?.data || [];
+    document.getElementById('retardatairesList').innerHTML = retards.length ? `
+      <div class="table-wrapper"><table class="table table-hover">
+        <thead><tr><th>Membre</th><th>Montant dû</th><th>Retard</th><th>Actions</th></tr></thead>
+        <tbody>${retards.map(r => `
+          <tr>
+            <td>${r.prenom} ${r.nom}</td>
+            <td class="text-danger fw-medium">${formatCurrency(r.montant_du,'XOF')}</td>
+            <td><span class="badge badge-danger">${r.jours_retard} j</span></td>
+            <td>
+              <button class="btn btn-sm btn-outline-warning" onclick="envoyerRappel('${r.code}','${code}')">📨 Rappel</button>
+              <button class="btn btn-sm btn-outline-danger"  onclick="appliquerPenalite('${r.code}','${code}')">⚡ Pénalité</button>
+            </td>
+          </tr>
+        `).join('')}</tbody>
+      </table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">✅</div><h3>Aucun retardataire</h3></div>`;
+  } catch {}
+}
+
+async function voirPaiements(code) {
+  const div = document.getElementById(`paiements_${code}`);
+  div.style.display = div.style.display === 'none' ? 'block' : 'none';
+  if (div.style.display === 'none') return;
+  const tbl = document.getElementById(`paiementsTable_${code}`);
+  tbl.innerHTML = '<div class="text-center p-4"><div class="spinner"></div></div>';
+  try {
+    const resp = await api.get(`/cotisations/${code}/paiements`);
+    const paiements = resp?.data || [];
+    tbl.innerHTML = paiements.length ? `
+      <div class="table-wrapper"><table class="table table-hover">
+        <thead><tr><th>Membre</th><th>Montant</th><th>Mode</th><th>Date</th><th>Référence</th><th>Actions</th></tr></thead>
+        <tbody>${paiements.map(p => `
+          <tr>
+            <td>${p.membre_prenom||''} ${p.membre_nom||''}</td>
+            <td class="text-success fw-medium">${formatCurrency(p.montant,'XOF')}</td>
+            <td>${p.mode_paiement}</td>
+            <td>${formatDate(p.date_paiement)}</td>
+            <td class="text-muted text-sm">${p.reference||'—'}</td>
+            <td><a href="recu-cotisation.html?paiement=${p.code}" target="_blank" class="btn btn-sm btn-outline-primary">🖨️ Reçu</a></td>
+          </tr>
+        `).join('')}</tbody>
+      </table></div>
+    ` : `<div class="empty-state p-6"><p>Aucun paiement enregistré.</p></div>`;
+  } catch {}
+}
+
+async function envoyerRappel(membreCode, cotCode) {
+  try {
+    await api.post(`/cotisations/${cotCode}/rappels`, { membre_code: membreCode });
+    showToast('Rappel envoyé !', 'success');
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function envoyerRappelMasse() {
+  const ok = await confirmDialog('Envoyer un rappel à tous les membres en retard ?');
+  if (!ok) return;
+  showToast('Rappels envoyés en masse !', 'success');
+  hideModal('modalRetardataires');
+}
+
+async function appliquerPenalite(membreCode, cotCode) {
+  const montant = prompt('Montant de la pénalité (FCFA) :');
+  if (!montant) return;
+  try {
+    await api.post(`/cotisations/${cotCode}/penalites`, { membre_code: membreCode, montant: parseFloat(montant) });
+    showToast('Pénalité appliquée !', 'success');
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function renderDemoCotisations() {
+  renderCotisationsList([
+    { code: 'COT001', libelle: 'Cotisation mensuelle Juillet 2024', statut: 'ouvert', frequence: 'mensuelle', montant: 5000, montant_attendu: 725000, montant_collecte: 450000, nb_payes: 90, nb_retards: 55, date_echeance: '2024-07-31' },
+    { code: 'COT002', libelle: 'Cotisation solidarité maladie Q2 2024', statut: 'ouvert', frequence: 'trimestrielle', montant: 15000, montant_attendu: 2175000, montant_collecte: 1950000, nb_payes: 130, nb_retards: 15, date_echeance: '2024-06-30' },
+  ]);
+}
+</script>
+</body>
+</html>

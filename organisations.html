@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Organisations (GPOEC05)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <div class="flex-between mb-6">
+        <h1 class="page-title">🏢 Organisations</h1>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" onclick="exportOrganisations()">📥 Export CSV</button>
+          <button class="btn btn-primary" onclick="showOrganisationForm()">➕ Nouvelle organisation</button>
+        </div>
+      </div>
+
+      <!-- Filtres -->
+      <div class="card mb-5">
+        <div class="card-body">
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" class="form-control" placeholder="Rechercher par nom, sigle..."
+                oninput="debounce(filterOrganisations, 400)()">
+            </div>
+            <div class="filter-group">
+              <select id="filterPays" class="form-control" onchange="filterOrganisations()">
+                <option value="">🌍 Tous les pays</option>
+                <option value="ML">🇲🇱 Mali</option>
+                <option value="BF">🇧🇫 Burkina Faso</option>
+                <option value="BJ">🇧🇯 Bénin</option>
+                <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                <option value="NG">🇳🇬 Nigeria</option>
+                <option value="MG">🇲🇬 Madagascar</option>
+              </select>
+              <select id="filterType" class="form-control" onchange="filterOrganisations()">
+                <option value="">📂 Tous types</option>
+                <option value="association">Association</option>
+                <option value="mutuelle">Mutuelle</option>
+                <option value="ong">ONG</option>
+                <option value="cooperative">Coopérative</option>
+                <option value="groupement">Groupement</option>
+              </select>
+              <select id="filterStatut" class="form-control" onchange="filterOrganisations()">
+                <option value="">📊 Tous statuts</option>
+                <option value="actif">Actif</option>
+                <option value="en_attente">En attente</option>
+                <option value="suspendu">Suspendu</option>
+                <option value="rejete">Rejeté</option>
+              </select>
+              <button class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">✕ Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau des organisations -->
+      <div class="card">
+        <div class="card-body p-0" id="orgTableContainer">
+          <div class="empty-state"><div class="spinner spinner-lg"></div></div>
+        </div>
+        <div class="card-footer" id="orgPagination">
+          <span class="pagination-info" id="orgPaginationInfo"></span>
+          <div id="orgPaginationBtns"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Création/Édition Organisation -->
+<div class="modal-overlay" id="modalOrg">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modalOrgTitle">➕ Nouvelle organisation</h4>
+      <button class="modal-close" data-modal-close="modalOrg">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="orgForm" novalidate>
+        <input type="hidden" id="orgCode" name="code">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nom complet <span class="required">*</span></label>
+            <input type="text" name="nom" class="form-control" placeholder="Nom de l'organisation" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sigle / Acronyme</label>
+            <input type="text" name="sigle" class="form-control" placeholder="Ex: ASM, MFF...">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Type <span class="required">*</span></label>
+            <select name="type_code" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="association">Association</option>
+              <option value="mutuelle">Mutuelle</option>
+              <option value="ong">ONG</option>
+              <option value="cooperative">Coopérative</option>
+              <option value="groupement">Groupement</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catégorie <span class="required">*</span></label>
+            <select name="categorie_code" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="entraide">Entraide sociale</option>
+              <option value="finance">Microfinance</option>
+              <option value="sante">Santé</option>
+              <option value="education">Éducation</option>
+              <option value="agriculture">Agriculture</option>
+              <option value="commerce">Commerce</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">N° Récépissé</label>
+            <input type="text" name="num_recepisse" class="form-control" placeholder="Numéro du récépissé officiel">
+          </div>
+          <div class="form-group">
+            <label class="form-label">N° Fiscal (NIF)</label>
+            <input type="text" name="num_fiscal" class="form-control" placeholder="NIF ou numéro fiscal">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Téléphone <span class="required">*</span></label>
+            <input type="tel" name="telephone" class="form-control" placeholder="+223 XX XX XX XX" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" placeholder="contact@organisation.org">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date de création</label>
+            <input type="date" name="date_creation" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pays <span class="required">*</span></label>
+            <select name="pays_code" class="form-control" required>
+              <option value="">— Sélectionner —</option>
+              <option value="ML">🇲🇱 Mali</option>
+              <option value="BF">🇧🇫 Burkina Faso</option>
+              <option value="BJ">🇧🇯 Bénin</option>
+              <option value="CI">🇨🇮 Côte d'Ivoire</option>
+              <option value="NG">🇳🇬 Nigeria</option>
+              <option value="MG">🇲🇬 Madagascar</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="3"
+            placeholder="Décrivez brièvement l'organisation, ses objectifs..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Site web</label>
+          <input type="url" name="site_web" class="form-control" placeholder="https://www.organisation.org">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalOrg">Annuler</button>
+      <button class="btn btn-primary" onclick="saveOrganisation()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Validation/Rejet -->
+<div class="modal-overlay" id="modalValidation">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modalValidTitle">Valider l'organisation</h4>
+      <button class="modal-close" data-modal-close="modalValidation">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Observation / Motif</label>
+        <textarea id="validObs" class="form-control" rows="3"
+          placeholder="Observation (obligatoire en cas de rejet)..."></textarea>
+      </div>
+      <input type="hidden" id="validOrgCode">
+      <input type="hidden" id="validDecision">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalValidation">Annuler</button>
+      <button class="btn btn-primary" id="btnConfirmValid" onclick="confirmerValidation()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/organisations.js"></script>
+<script>
+let currentPage  = 1;
+let currentFilters = {};
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadOrganisations();
+});
+
+async function loadOrganisations(page) {
+  page = page || 1;
+  currentPage = page;
+
+  const search = document.getElementById('searchInput').value.trim();
+  const pays   = document.getElementById('filterPays').value;
+  const type   = document.getElementById('filterType').value;
+  const statut = document.getElementById('filterStatut').value;
+
+  currentFilters = { search, pays, type, statut };
+
+  try {
+    const resp = await api.get('/organisations', { page, per_page: 15, ...currentFilters });
+    if (!resp || !resp.success) return;
+
+    renderOrgTable(resp.data?.items || resp.data || []);
+    renderPagination(resp.data?.pagination || { current_page: 1, total_pages: 1, total: 0 });
+  } catch {
+    renderDemoOrgs();
+  }
+}
+
+function filterOrganisations() { loadOrganisations(1); }
+
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterPays').value = '';
+  document.getElementById('filterType').value = '';
+  document.getElementById('filterStatut').value = '';
+  loadOrganisations(1);
+}
+
+function renderOrgTable(orgs) {
+  const container = document.getElementById('orgTableContainer');
+  if (!orgs.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🏢</div><h3>Aucune organisation trouvée</h3></div>`;
+    return;
+  }
+
+  const flags = { ML:'🇲🇱', BF:'🇧🇫', BJ:'🇧🇯', CI:'🇨🇮', NG:'🇳🇬', MG:'🇲🇬' };
+  const badgeMap = { actif: 'badge-success', en_attente: 'badge-warning', suspendu: 'badge-warning', rejete: 'badge-danger', inactif: 'badge-secondary' };
+  const labelMap = { actif: 'Actif', en_attente: 'En attente', suspendu: 'Suspendu', rejete: 'Rejeté', inactif: 'Inactif' };
+
+  container.innerHTML = `
+    <div class="table-wrapper">
+      <table class="table table-hover table-striped">
+        <thead>
+          <tr>
+            <th>Organisation</th>
+            <th>Type</th>
+            <th>Catégorie</th>
+            <th>Pays</th>
+            <th>Membres</th>
+            <th>Statut</th>
+            <th>Créée le</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${orgs.map(o => `
+            <tr>
+              <td>
+                <div class="fw-medium">${o.nom || '—'}</div>
+                <div class="text-xs text-muted">${o.sigle || ''}</div>
+              </td>
+              <td class="text-sm">${o.type_libelle || o.type || '—'}</td>
+              <td class="text-sm">${o.categorie_libelle || o.categorie || '—'}</td>
+              <td>${flags[(o.pays_code||'').toUpperCase()] || '🌍'} ${o.pays_libelle || o.pays || '—'}</td>
+              <td class="text-sm">${(o.nb_membres || 0).toLocaleString()}</td>
+              <td><span class="badge ${badgeMap[o.statut] || 'badge-secondary'}">${labelMap[o.statut] || o.statut || '—'}</span></td>
+              <td class="text-sm text-muted">${formatDate(o.date_creation)}</td>
+              <td class="actions-col">
+                <div class="d-flex gap-1 justify-end">
+                  <a href="organisation-detail.html?code=${o.code}" class="btn btn-sm btn-outline-primary btn-icon" title="Voir détail">👁️</a>
+                  <button class="btn btn-sm btn-outline-secondary btn-icon" title="Modifier"
+                    onclick="editOrganisation('${o.code}')">✏️</button>
+                  ${o.statut === 'en_attente' ? `
+                    <button class="btn btn-sm btn-success btn-icon" title="Valider"
+                      onclick="ouvrirValidation('${o.code}','valider')">✅</button>
+                    <button class="btn btn-sm btn-danger btn-icon" title="Rejeter"
+                      onclick="ouvrirValidation('${o.code}','rejeter')">❌</button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderPagination(pag) {
+  const info = document.getElementById('orgPaginationInfo');
+  const btns = document.getElementById('orgPaginationBtns');
+  info.textContent = `Page ${pag.current_page} sur ${pag.total_pages} — ${pag.total || 0} résultats`;
+  btns.innerHTML = '';
+  if (pag.total_pages > 1) {
+    btns.appendChild(paginate(pag.current_page, pag.total_pages, (p) => loadOrganisations(p)));
+  }
+}
+
+function showOrganisationForm(code) {
+  document.getElementById('orgCode').value = code || '';
+  document.getElementById('orgForm').reset();
+  document.getElementById('modalOrgTitle').textContent = code ? '✏️ Modifier l\'organisation' : '➕ Nouvelle organisation';
+  if (code) loadOrgForEdit(code);
+  showModal('modalOrg');
+}
+
+function editOrganisation(code) { showOrganisationForm(code); }
+
+async function loadOrgForEdit(code) {
+  try {
+    const resp = await api.get(`/organisations/${code}`);
+    if (resp?.success) fillForm('orgForm', resp.data);
+  } catch {}
+}
+
+async function saveOrganisation() {
+  if (!validateForm('orgForm')) return;
+  const data = getFormData('orgForm');
+  const code = document.getElementById('orgCode').value;
+
+  try {
+    if (code) {
+      await api.put(`/organisations/${code}`, data);
+      showToast('Organisation modifiée avec succès !', 'success');
+    } else {
+      await api.post('/organisations', data);
+      showToast('Organisation créée avec succès !', 'success');
+    }
+    hideModal('modalOrg');
+    await loadOrganisations(currentPage);
+  } catch { showToast('Erreur lors de l\'enregistrement.', 'error'); }
+}
+
+function ouvrirValidation(code, decision) {
+  document.getElementById('validOrgCode').value = code;
+  document.getElementById('validDecision').value = decision;
+  document.getElementById('validObs').value = '';
+  const title = decision === 'valider' ? '✅ Valider' : '❌ Rejeter';
+  document.getElementById('modalValidTitle').textContent = `${title} l'organisation`;
+  const btn = document.getElementById('btnConfirmValid');
+  btn.className = `btn ${decision === 'valider' ? 'btn-success' : 'btn-danger'}`;
+  btn.textContent = decision === 'valider' ? '✅ Valider' : '❌ Rejeter';
+  showModal('modalValidation');
+}
+
+async function confirmerValidation() {
+  const code = document.getElementById('validOrgCode').value;
+  const decision = document.getElementById('validDecision').value;
+  const obs = document.getElementById('validObs').value.trim();
+  if (decision === 'rejeter' && !obs) { showToast('Le motif de rejet est obligatoire.', 'warning'); return; }
+  try {
+    await api.put(`/organisations/${code}/statut`, { statut: decision, observation: obs });
+    hideModal('modalValidation');
+    showToast(decision === 'valider' ? 'Organisation validée !' : 'Organisation rejetée.', decision === 'valider' ? 'success' : 'warning');
+    await loadOrganisations(currentPage);
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function exportOrganisations() {
+  showToast('Export CSV en cours...', 'info');
+  api.get('/organisations', { ...currentFilters, per_page: 9999 })
+    .then(resp => {
+      const data = resp.data?.items || resp.data || [];
+      exportCSV([
+        { key: 'nom', label: 'Nom' },
+        { key: 'sigle', label: 'Sigle' },
+        { key: 'type_libelle', label: 'Type' },
+        { key: 'pays_libelle', label: 'Pays' },
+        { key: 'statut', label: 'Statut' },
+        { key: 'nb_membres', label: 'Membres' },
+        { key: 'date_creation', label: 'Date création' },
+      ], data, 'organisations.csv');
+    });
+}
+
+function renderDemoOrgs() {
+  renderOrgTable([
+    { code: 'ORG001', nom: 'Association Solidarité Mali', sigle: 'ASM', type_libelle: 'Association', categorie_libelle: 'Entraide', pays_libelle: 'Mali', pays_code: 'ML', nb_membres: 145, statut: 'actif', date_creation: '2020-03-15' },
+    { code: 'ORG002', nom: 'Mutuelle des Femmes du Faso', sigle: 'MFF', type_libelle: 'Mutuelle', categorie_libelle: 'Microfinance', pays_libelle: 'Burkina Faso', pays_code: 'BF', nb_membres: 89, statut: 'actif', date_creation: '2019-07-01' },
+    { code: 'ORG003', nom: 'ONG Vision Bénin', sigle: 'OVB', type_libelle: 'ONG', categorie_libelle: 'Éducation', pays_libelle: 'Bénin', pays_code: 'BJ', nb_membres: 0, statut: 'en_attente', date_creation: '2024-05-10' },
+  ]);
+  renderPagination({ current_page: 1, total_pages: 1, total: 3 });
+}
+</script>
+</body>
+</html>

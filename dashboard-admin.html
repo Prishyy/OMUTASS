@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Tableau de bord Administrateur (GPOEC02)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content" id="mainContent">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <!-- Titre de la page -->
+      <div class="flex-between mb-6">
+        <h1 class="page-title">📊 Tableau de bord — Administration</h1>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadAdminDashboard()">
+            🔄 Actualiser
+          </button>
+          <span id="lastUpdate" class="text-muted text-sm align-center" style="display:flex;align-items:center"></span>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="stats-grid" id="kpiGrid">
+        <!-- Injectées dynamiquement -->
+        <div class="kpi-card blue skeleton" style="min-height:100px"></div>
+        <div class="kpi-card green skeleton" style="min-height:100px"></div>
+        <div class="kpi-card orange skeleton" style="min-height:100px"></div>
+        <div class="kpi-card red skeleton" style="min-height:100px"></div>
+      </div>
+
+      <!-- Ligne 2 : Organisations récentes + Organisations par pays -->
+      <div class="d-flex gap-6 mb-6" style="align-items:flex-start">
+
+        <!-- Organisations récentes -->
+        <div class="card" style="flex:1.6">
+          <div class="card-header">
+            <h4 class="card-title">🏢 Organisations récentes</h4>
+            <div class="card-header-actions">
+              <a href="organisations.html" class="btn btn-outline-primary btn-sm">Voir tout</a>
+            </div>
+          </div>
+          <div class="card-body p-0" id="recentOrgsContainer">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+
+        <!-- Répartition par pays -->
+        <div class="card" style="flex:1">
+          <div class="card-header">
+            <h4 class="card-title">🌍 Par pays</h4>
+          </div>
+          <div class="card-body" id="countryChartContainer">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Ligne 3 : Demandes de validation + Activités récentes -->
+      <div class="d-flex gap-6 mb-6" style="align-items:flex-start">
+
+        <!-- Demandes de validation -->
+        <div class="card" style="flex:1.4">
+          <div class="card-header">
+            <h4 class="card-title">⏳ Demandes de validation</h4>
+            <span class="badge badge-warning" id="pendingCount">0</span>
+          </div>
+          <div class="card-body p-0" id="validationContainer">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+
+        <!-- Activités récentes -->
+        <div class="card" style="flex:1">
+          <div class="card-header">
+            <h4 class="card-title">📋 Activités récentes</h4>
+            <a href="audit.html" class="btn btn-outline-secondary btn-sm">Journal</a>
+          </div>
+          <div class="card-body" id="auditContainer">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Alertes système -->
+      <div class="card mb-6" id="alertsCard">
+        <div class="card-header">
+          <h4 class="card-title">🚨 Alertes système</h4>
+        </div>
+        <div class="card-body" id="alertsContainer">
+          <div class="alert alert-info">
+            <span class="alert-icon">ℹ️</span>
+            <div>Aucune alerte système en cours.</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Validation Organisation -->
+<div class="modal-overlay" id="modalValidation">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modalValidTitle">Valider l'organisation</h4>
+      <button class="modal-close" data-modal-close="modalValidation" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Observation</label>
+        <textarea id="validObs" class="form-control" rows="3"
+          placeholder="Observation ou motif (optionnel pour validation, obligatoire pour rejet)..."></textarea>
+      </div>
+      <input type="hidden" id="validOrgCode">
+      <input type="hidden" id="validDecision">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalValidation">Annuler</button>
+      <button class="btn btn-primary" id="btnConfirmValid" onclick="confirmerValidation()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/dashboard.js"></script>
+<script src="../assets/js/modules/organisations.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadAdminDashboard();
+});
+
+/**
+ * Charge et affiche le dashboard administrateur
+ */
+async function loadAdminDashboard() {
+  try {
+    const resp = await api.get('/dashboard/admin');
+    if (!resp || !resp.success) return;
+    const data = resp.data;
+
+    // KPI Cards
+    renderAdminKpis(data.kpis || data);
+
+    // Organisations récentes
+    renderRecentOrgs(data.organisations_recentes || []);
+
+    // Répartition par pays
+    renderCountryChart(data.organisations_par_pays || []);
+
+    // Demandes de validation
+    renderValidationRequests(data.demandes_validation || []);
+
+    // Activités récentes (audit)
+    renderRecentAudit(data.activites_recentes || []);
+
+    // Alertes
+    renderAlerts(data.alertes || []);
+
+    // Horodatage
+    document.getElementById('lastUpdate').textContent =
+      '🕐 ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+
+  } catch (err) {
+    showToast('Erreur lors du chargement du tableau de bord', 'error');
+    renderDemoData();
+  }
+}
+
+function renderAdminKpis(data) {
+  const grid = document.getElementById('kpiGrid');
+  const kpis = [
+    {
+      label: 'Organisations actives',
+      value: (data.nb_organisations || data.organisations_actives || 0).toLocaleString(),
+      icon: '🏢', color: 'blue',
+      trend: data.trend_organisations || '+5%',
+      trendDir: 'up'
+    },
+    {
+      label: 'Membres total',
+      value: (data.nb_membres || data.membres_total || 0).toLocaleString(),
+      icon: '👥', color: 'green',
+      trend: data.trend_membres || '+12%',
+      trendDir: 'up'
+    },
+    {
+      label: 'Cotisations (mois)',
+      value: formatCurrency(data.volume_cotisations || 0, 'XOF'),
+      icon: '💰', color: 'orange',
+      trend: data.trend_cotisations || '+8%',
+      trendDir: 'up'
+    },
+    {
+      label: 'Décaissements (mois)',
+      value: formatCurrency(data.volume_decaissements || 0, 'XOF'),
+      icon: '📤', color: 'red',
+      trend: data.trend_decaissements || '-3%',
+      trendDir: 'down'
+    }
+  ];
+
+  grid.innerHTML = kpis.map(k => `
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-icon">${k.icon}</div>
+      <div class="kpi-body">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value">${k.value}</div>
+        <div class="kpi-trend ${k.trendDir}">
+          ${k.trendDir === 'up' ? '↑' : '↓'} ${k.trend} ce mois
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderRecentOrgs(orgs) {
+  const container = document.getElementById('recentOrgsContainer');
+  if (!orgs.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🏢</div><h3>Aucune organisation</h3></div>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="table-wrapper">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Organisation</th>
+            <th>Type</th>
+            <th>Pays</th>
+            <th>Membres</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${orgs.map(o => `
+            <tr>
+              <td>
+                <strong>${o.nom || '—'}</strong>
+                <div class="text-xs text-muted">${o.sigle || ''}</div>
+              </td>
+              <td class="text-sm">${o.type_libelle || o.type || '—'}</td>
+              <td>${getFlagEmoji(o.pays_code || o.pays)} ${o.pays_libelle || o.pays || '—'}</td>
+              <td class="text-sm">${(o.nb_membres || 0).toLocaleString()}</td>
+              <td>${getStatutBadge(o.statut)}</td>
+              <td>
+                <div class="d-flex gap-1">
+                  <a href="organisation-detail.html?code=${o.code}" class="btn btn-sm btn-outline-primary btn-icon" title="Voir">👁️</a>
+                  ${o.statut === 'en_attente' ? `
+                    <button class="btn btn-sm btn-success btn-icon" title="Valider"
+                      onclick="ouvrirValidation('${o.code}', 'valider')">✅</button>
+                    <button class="btn btn-sm btn-danger btn-icon" title="Rejeter"
+                      onclick="ouvrirValidation('${o.code}', 'rejeter')">❌</button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderCountryChart(countries) {
+  const container = document.getElementById('countryChartContainer');
+
+  // Données demo si vides
+  if (!countries.length) {
+    countries = [
+      { pays: 'Mali',        pays_code: 'ML', count: 24, flag: '🇲🇱' },
+      { pays: 'Burkina Faso',pays_code: 'BF', count: 18, flag: '🇧🇫' },
+      { pays: 'Bénin',       pays_code: 'BJ', count: 15, flag: '🇧🇯' },
+      { pays: 'Côte d\'Ivoire',pays_code:'CI', count: 22, flag: '🇨🇮' },
+      { pays: 'Nigeria',     pays_code: 'NG', count: 31, flag: '🇳🇬' },
+      { pays: 'Madagascar',  pays_code: 'MG', count: 11, flag: '🇲🇬' },
+    ];
+  }
+
+  const max = Math.max(...countries.map(c => c.count));
+
+  container.innerHTML = `
+    <div class="country-chart">
+      ${countries.map(c => `
+        <div class="country-row">
+          <div class="country-flag-label">
+            <span>${c.flag || getFlagEmoji(c.pays_code)}</span>
+            <span class="text-sm text-truncate">${c.pays}</span>
+          </div>
+          <div class="country-bar-track">
+            <div class="country-bar-fill" style="width:${Math.round((c.count/max)*100)}%">
+              ${c.count}
+            </div>
+          </div>
+          <div class="country-count">${c.count}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderValidationRequests(demandes) {
+  const container = document.getElementById('validationContainer');
+  const badge     = document.getElementById('pendingCount');
+  badge.textContent = demandes.length;
+
+  if (!demandes.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">✅</div>
+      <h3>Aucune demande en attente</h3>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="table-wrapper">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Organisation</th>
+            <th>Type</th>
+            <th>Pays</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${demandes.map(d => `
+            <tr>
+              <td>
+                <strong>${d.nom}</strong>
+                <div class="text-xs text-muted">${d.sigle || ''}</div>
+              </td>
+              <td class="text-sm">${d.type_libelle || '—'}</td>
+              <td>${getFlagEmoji(d.pays_code)} ${d.pays_libelle || '—'}</td>
+              <td class="text-sm text-muted">${formatDate(d.date_creation)}</td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-sm btn-success" onclick="ouvrirValidation('${d.code}','valider')">✅ Valider</button>
+                  <button class="btn btn-sm btn-danger"  onclick="ouvrirValidation('${d.code}','rejeter')">❌ Rejeter</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderRecentAudit(activites) {
+  const container = document.getElementById('auditContainer');
+  if (!activites.length) {
+    // Demo data
+    activites = [
+      { action: 'Connexion', utilisateur: 'Admin', date: new Date().toISOString(), type: 'info' },
+      { action: 'Organisation créée', utilisateur: 'Admin', date: new Date().toISOString(), type: 'success' },
+    ];
+  }
+
+  container.innerHTML = `
+    <div class="timeline">
+      ${activites.slice(0, 8).map(a => `
+        <div class="timeline-item ${a.type || ''}">
+          <div class="timeline-date">${formatDateTime(a.date)}</div>
+          <div class="timeline-content">
+            <strong>${a.action || a.operation || '—'}</strong>
+            <span class="text-muted"> — ${a.utilisateur || a.user || '—'}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderAlerts(alertes) {
+  const container = document.getElementById('alertsContainer');
+  if (!alertes.length) return;
+
+  container.innerHTML = alertes.map(a => `
+    <div class="alert alert-${a.type || 'info'}">
+      <span class="alert-icon">${a.type === 'error' ? '🚨' : a.type === 'warning' ? '⚠️' : 'ℹ️'}</span>
+      <div>
+        ${a.titre ? `<div class="alert-title">${a.titre}</div>` : ''}
+        <div>${a.message}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Ouvrir modal validation
+function ouvrirValidation(code, decision) {
+  document.getElementById('validOrgCode').value = code;
+  document.getElementById('validDecision').value = decision;
+  const title = decision === 'valider' ? '✅ Valider l\'organisation' : '❌ Rejeter l\'organisation';
+  document.getElementById('modalValidTitle').textContent = title;
+  const btn = document.getElementById('btnConfirmValid');
+  btn.className = `btn ${decision === 'valider' ? 'btn-success' : 'btn-danger'}`;
+  btn.textContent = decision === 'valider' ? '✅ Confirmer la validation' : '❌ Confirmer le rejet';
+  showModal('modalValidation');
+}
+
+async function confirmerValidation() {
+  const code     = document.getElementById('validOrgCode').value;
+  const decision = document.getElementById('validDecision').value;
+  const obs      = document.getElementById('validObs').value.trim();
+
+  if (decision === 'rejeter' && !obs) {
+    showToast('Le motif de rejet est obligatoire.', 'warning');
+    return;
+  }
+
+  try {
+    await api.put(`/organisations/${code}/statut`, { statut: decision, observation: obs });
+    hideModal('modalValidation');
+    showToast(
+      decision === 'valider' ? 'Organisation validée avec succès !' : 'Organisation rejetée.',
+      decision === 'valider' ? 'success' : 'warning'
+    );
+    await loadAdminDashboard();
+  } catch (err) {
+    showToast('Erreur lors de la validation.', 'error');
+  }
+}
+
+// Données demo si l'API n'est pas disponible
+function renderDemoData() {
+  renderAdminKpis({ nb_organisations: 121, nb_membres: 3840, volume_cotisations: 45200000, volume_decaissements: 12500000 });
+  renderRecentOrgs([
+    { code: 'ORG001', nom: 'Association Solidarité Mali', sigle: 'ASM', type_libelle: 'Association', pays_libelle: 'Mali', pays_code: 'ML', nb_membres: 145, statut: 'actif' },
+    { code: 'ORG002', nom: 'Mutuelle des Femmes du Faso', sigle: 'MFF', type_libelle: 'Mutuelle', pays_libelle: 'Burkina Faso', pays_code: 'BF', nb_membres: 89, statut: 'actif' },
+    { code: 'ORG003', nom: 'ONG Vision Bénin', sigle: 'OVB', type_libelle: 'ONG', pays_libelle: 'Bénin', pays_code: 'BJ', nb_membres: 0, statut: 'en_attente' },
+  ]);
+  renderCountryChart([]);
+  renderValidationRequests([
+    { code: 'ORG003', nom: 'ONG Vision Bénin', sigle: 'OVB', type_libelle: 'ONG', pays_libelle: 'Bénin', pays_code: 'BJ', date_creation: new Date().toISOString() },
+  ]);
+  renderRecentAudit([]);
+}
+
+// Helpers
+function getStatutBadge(statut) {
+  const map = {
+    actif: 'badge-success', inactif: 'badge-secondary',
+    en_attente: 'badge-warning', valide: 'badge-success',
+    rejete: 'badge-danger', suspendu: 'badge-warning'
+  };
+  const labels = {
+    actif: 'Actif', inactif: 'Inactif', en_attente: 'En attente',
+    valide: 'Validé', rejete: 'Rejeté', suspendu: 'Suspendu'
+  };
+  const cls = map[statut] || 'badge-secondary';
+  return `<span class="badge ${cls}">${labels[statut] || statut}</span>`;
+}
+
+function getFlagEmoji(code) {
+  const flags = { ML:'🇲🇱', BF:'🇧🇫', BJ:'🇧🇯', CI:'🇨🇮', NG:'🇳🇬', MG:'🇲🇬' };
+  return flags[(code||'').toUpperCase()] || '🌍';
+}
+</script>
+</body>
+</html>

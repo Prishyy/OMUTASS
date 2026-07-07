@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Utilisateurs et habilitations (GPOEC18)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <div class="flex-between mb-6">
+        <h1 class="page-title">👤 Utilisateurs & Habilitations</h1>
+      </div>
+
+      <div class="tabs">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="switchTab('users')">👤 Utilisateurs</button>
+          <button class="tab-btn" onclick="switchTab('groupes')">👥 Groupes</button>
+          <button class="tab-btn" onclick="switchTab('profils')">🎭 Profils</button>
+          <button class="tab-btn" onclick="switchTab('permissions')">🔐 Permissions</button>
+        </div>
+
+        <!-- Utilisateurs -->
+        <div class="tab-panel active" id="tab-users">
+          <div class="flex-between mb-4">
+            <div class="search-filter-bar" style="flex:1">
+              <div class="search-input-wrap" style="max-width:320px">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchUser" class="form-control" placeholder="Nom, email..."
+                  oninput="debounce(loadUsers, 400)()">
+              </div>
+              <select id="filterUserStatut" class="form-control" onchange="loadUsers()" style="max-width:160px">
+                <option value="">Tous statuts</option>
+                <option value="actif">Actif</option>
+                <option value="bloque">Bloqué</option>
+                <option value="inactif">Inactif</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="showUserForm()">➕ Nouvel utilisateur</button>
+          </div>
+          <div class="card">
+            <div class="card-body p-0" id="usersContainer">
+              <div class="empty-state"><div class="spinner spinner-lg"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Groupes -->
+        <div class="tab-panel" id="tab-groupes">
+          <div class="flex-between mb-4">
+            <h3 class="section-title" style="margin:0">Groupes d'utilisateurs</h3>
+            <button class="btn btn-primary" onclick="showModal('modalGroupe')">➕ Nouveau groupe</button>
+          </div>
+          <div class="card">
+            <div class="card-body p-0" id="groupesContainer">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profils -->
+        <div class="tab-panel" id="tab-profils">
+          <div class="card">
+            <div class="card-header"><h4 class="card-title">🎭 Profils de la plateforme</h4></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+                ${[
+                  { icon: '🛡️', titre: 'Admin plateforme', desc: 'Accès total à toutes les fonctionnalités. Gère les organisations, utilisateurs et la configuration.', badge: 'badge-danger' },
+                  { icon: '🏢', titre: 'Représentant',     desc: 'Gère son organisation : membres, cotisations, décaissements et opportunités.', badge: 'badge-primary' },
+                  { icon: '👤', titre: 'Membre',           desc: 'Consulte ses informations personnelles, cotisations et opportunités.', badge: 'badge-success' },
+                ].map(p => `
+                  <div class="card" style="border:none">
+                    <div class="card-body text-center">
+                      <div style="font-size:40px;margin-bottom:12px">${p.icon}</div>
+                      <h4><span class="badge ${p.badge}">${p.titre}</span></h4>
+                      <p class="text-sm text-muted mt-3">${p.desc}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permissions -->
+        <div class="tab-panel" id="tab-permissions">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">🔐 Matrice des permissions</h4>
+              <button class="btn btn-sm btn-primary" onclick="savePermissions()">💾 Enregistrer</button>
+            </div>
+            <div class="card-body p-0" id="permissionsContainer">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Utilisateur -->
+<div class="modal-overlay" id="modalUser">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4 class="modal-title" id="userModalTitle">➕ Nouvel utilisateur</h4>
+      <button class="modal-close" data-modal-close="modalUser">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="userForm" novalidate>
+        <input type="hidden" name="code" id="userCode">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom <span class="required">*</span></label>
+            <input type="text" name="prenom" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom <span class="required">*</span></label>
+            <input type="text" name="nom" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email <span class="required">*</span></label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Téléphone</label>
+            <input type="tel" name="telephone" class="form-control">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Identifiant (login) <span class="required">*</span></label>
+            <input type="text" name="login" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mot de passe <span class="required" id="pwdRequired">*</span></label>
+            <input type="password" name="motdepasse" class="form-control" id="userPassword" autocomplete="new-password">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Profil <span class="required">*</span></label>
+            <select name="profil" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="admin_plateforme">🛡️ Admin plateforme</option>
+              <option value="representant">🏢 Représentant</option>
+              <option value="membre">👤 Membre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Organisation</label>
+            <select name="organisation_code" class="form-control" id="userOrgSelect">
+              <option value="">— Aucune —</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Groupes</label>
+          <div id="groupesCheckboxes" class="d-flex gap-3 flex-wrap">
+            <span class="text-muted text-sm">Chargement...</span>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalUser">Annuler</button>
+      <button class="btn btn-primary" onclick="saveUser()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Blocage -->
+<div class="modal-overlay" id="modalBloc">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h4 class="modal-title" id="blocTitre">Bloquer l'utilisateur</h4>
+      <button class="modal-close" data-modal-close="modalBloc">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Motif <span class="required">*</span></label>
+        <textarea id="blocMotif" class="form-control" rows="3" placeholder="Motif..."></textarea>
+      </div>
+      <input type="hidden" id="blocUserCode">
+      <input type="hidden" id="blocAction">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalBloc">Annuler</button>
+      <button class="btn btn-danger" id="btnBloc" onclick="confirmerBloc()">🔒 Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Groupe -->
+<div class="modal-overlay" id="modalGroupe">
+  <div class="modal">
+    <div class="modal-header">
+      <h4 class="modal-title">➕ Nouveau groupe</h4>
+      <button class="modal-close" data-modal-close="modalGroupe">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="groupeForm" novalidate>
+        <div class="form-group">
+          <label class="form-label">Nom du groupe <span class="required">*</span></label>
+          <input type="text" name="nom" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalGroupe">Annuler</button>
+      <button class="btn btn-primary" onclick="saveGroupe()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadUsers();
+  await loadOrgsForSelect();
+  await loadGroupesCheckboxes();
+});
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b => { if (b.getAttribute('onclick')?.includes(tab)) b.classList.add('active'); });
+
+  if (tab === 'groupes')     loadGroupes();
+  if (tab === 'permissions') loadPermissions();
+}
+
+async function loadUsers(page) {
+  const search = document.getElementById('searchUser')?.value.trim() || '';
+  const statut = document.getElementById('filterUserStatut')?.value || '';
+  try {
+    const resp = await api.get('/utilisateurs', { page: page||1, per_page: 20, search, statut });
+    const items = resp?.data?.items || resp?.data || [];
+    renderUsers(items);
+  } catch { renderDemoUsers(); }
+}
+
+function renderUsers(users) {
+  const container = document.getElementById('usersContainer');
+  if (!users.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">👤</div><h3>Aucun utilisateur</h3></div>`;
+    return;
+  }
+
+  const badgeMap = { actif: 'badge-success', bloque: 'badge-danger', inactif: 'badge-secondary' };
+  const profilLabels = { admin_plateforme: '🛡️ Admin', representant: '🏢 Représentant', membre: '👤 Membre' };
+
+  container.innerHTML = `
+    <div class="table-wrapper">
+      <table class="table table-hover table-striped">
+        <thead><tr><th>Utilisateur</th><th>Email</th><th>Organisation</th><th>Profil</th><th>Statut</th><th>Connexion</th><th class="actions-col">Actions</th></tr></thead>
+        <tbody>
+          ${users.map(u => `
+            <tr>
+              <td>
+                <div class="d-flex align-center gap-3">
+                  <div class="user-avatar" style="width:36px;height:36px;font-size:13px">
+                    ${(u.prenom||'').charAt(0)}${(u.nom||'').charAt(0)}
+                  </div>
+                  <div>
+                    <div class="text-sm fw-medium">${u.prenom||''} ${u.nom||''}</div>
+                    <div class="text-xs text-muted">${u.login||''}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="text-sm">${u.email||'—'}</td>
+              <td class="text-sm text-muted">${u.organisation_nom||'—'}</td>
+              <td><span class="badge badge-primary text-xs">${profilLabels[u.profil]||u.profil||'—'}</span></td>
+              <td><span class="badge ${badgeMap[u.statut]||'badge-secondary'}">${u.statut||'—'}</span></td>
+              <td class="text-xs text-muted">${timeAgo(u.derniere_connexion)}</td>
+              <td class="actions-col">
+                <div class="d-flex gap-1 justify-end">
+                  <button class="btn btn-sm btn-outline-secondary btn-icon" title="Modifier" onclick="showUserForm('${u.code}')">✏️</button>
+                  ${u.statut === 'actif' ? `
+                    <button class="btn btn-sm btn-outline-danger btn-icon" title="Bloquer" onclick="ouvrirBloc('${u.code}','bloquer')">🔒</button>
+                  ` : `
+                    <button class="btn btn-sm btn-outline-success btn-icon" title="Débloquer" onclick="ouvrirBloc('${u.code}','debloquer')">🔓</button>
+                  `}
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function showUserForm(code) {
+  document.getElementById('userCode').value = code || '';
+  document.getElementById('userForm').reset();
+  document.getElementById('userCode').value = code || '';
+  document.getElementById('userModalTitle').textContent = code ? '✏️ Modifier l\'utilisateur' : '➕ Nouvel utilisateur';
+  document.getElementById('pwdRequired').style.display = code ? 'none' : 'inline';
+  document.getElementById('userPassword').required = !code;
+  if (code) loadUserForEdit(code);
+  showModal('modalUser');
+}
+
+async function loadUserForEdit(code) {
+  try {
+    const resp = await api.get(`/utilisateurs/${code}`);
+    if (resp?.success) fillForm('userForm', resp.data);
+  } catch {}
+}
+
+async function saveUser() {
+  if (!validateForm('userForm')) return;
+  const data = getFormData('userForm');
+  const code = data.code;
+  // Ne pas envoyer le mot de passe vide en modification
+  if (code && !data.motdepasse) delete data.motdepasse;
+  try {
+    if (code) {
+      await api.put(`/utilisateurs/${code}`, data);
+      showToast('Utilisateur modifié !', 'success');
+    } else {
+      await api.post('/utilisateurs', data);
+      showToast('Utilisateur créé !', 'success');
+    }
+    hideModal('modalUser');
+    await loadUsers();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function ouvrirBloc(code, action) {
+  document.getElementById('blocUserCode').value = code;
+  document.getElementById('blocAction').value   = action;
+  document.getElementById('blocMotif').value    = '';
+  document.getElementById('blocTitre').textContent = action === 'bloquer' ? '🔒 Bloquer l\'utilisateur' : '🔓 Débloquer l\'utilisateur';
+  document.getElementById('btnBloc').className  = action === 'bloquer' ? 'btn btn-danger' : 'btn btn-success';
+  document.getElementById('btnBloc').textContent= action === 'bloquer' ? '🔒 Bloquer' : '🔓 Débloquer';
+  showModal('modalBloc');
+}
+
+async function confirmerBloc() {
+  const code   = document.getElementById('blocUserCode').value;
+  const action = document.getElementById('blocAction').value;
+  const motif  = document.getElementById('blocMotif').value.trim();
+  if (!motif) { showToast('Le motif est obligatoire.', 'warning'); return; }
+  try {
+    await api.put(`/utilisateurs/${code}/${action}`, { motif });
+    hideModal('modalBloc');
+    showToast(action === 'bloquer' ? 'Utilisateur bloqué.' : 'Utilisateur débloqué !', action === 'bloquer' ? 'warning' : 'success');
+    await loadUsers();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function loadOrgsForSelect() {
+  try {
+    const resp = await api.get('/organisations', { per_page: 200, statut: 'actif' });
+    const orgs = resp?.data?.items || resp?.data || [];
+    const sel  = document.getElementById('userOrgSelect');
+    sel.innerHTML = `<option value="">— Aucune —</option>` +
+      orgs.map(o => `<option value="${o.code}">${o.nom} (${o.sigle||o.code})</option>`).join('');
+  } catch {}
+}
+
+async function loadGroupesCheckboxes() {
+  try {
+    const resp = await api.get('/utilisateurs/groupes');
+    const groupes = resp?.data || [];
+    document.getElementById('groupesCheckboxes').innerHTML = groupes.length
+      ? groupes.map(g => `
+          <label class="form-check">
+            <input type="checkbox" name="groupes[]" value="${g.code}" class="form-check-input">
+            <span class="form-check-label">${g.nom}</span>
+          </label>
+        `).join('')
+      : '<span class="text-muted text-sm">Aucun groupe défini</span>';
+  } catch {}
+}
+
+async function loadGroupes() {
+  try {
+    const resp = await api.get('/utilisateurs/groupes');
+    const groupes = resp?.data || [];
+    document.getElementById('groupesContainer').innerHTML = groupes.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Groupe</th><th>Description</th><th>Membres</th><th class="actions-col">Actions</th></tr></thead>
+      <tbody>${groupes.map(g => `
+        <tr>
+          <td class="fw-medium">${g.nom}</td>
+          <td class="text-sm text-muted">${g.description||'—'}</td>
+          <td><span class="badge badge-primary">${g.nb_membres||0}</span></td>
+          <td class="actions-col"><div class="d-flex gap-1 justify-end">
+            <button class="btn btn-sm btn-outline-secondary" onclick="editGroupe('${g.code}')">✏️ Modifier</button>
+            <button class="btn btn-sm btn-outline-danger"    onclick="deleteGroupe('${g.code}')">🗑️ Supprimer</button>
+          </div></td>
+        </tr>
+      `).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">👥</div><h3>Aucun groupe créé</h3></div>`;
+  } catch { renderDemoGroupes(); }
+}
+
+async function saveGroupe() {
+  if (!validateForm('groupeForm')) return;
+  const data = getFormData('groupeForm');
+  try {
+    await api.post('/utilisateurs/groupes', data);
+    hideModal('modalGroupe');
+    showToast('Groupe créé !', 'success');
+    loadGroupes();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function deleteGroupe(code) {
+  const ok = await confirmDialog('Supprimer ce groupe ?', { type: 'danger' });
+  if (!ok) return;
+  try {
+    await api.delete(`/utilisateurs/groupes/${code}`);
+    showToast('Groupe supprimé.', 'success');
+    loadGroupes();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function editGroupe(code) { showToast('Modification du groupe — fonctionnalité à venir.', 'info'); }
+
+function loadPermissions() {
+  const modules = ['organisations', 'membres', 'cotisations', 'decaissements', 'opportunites', 'messagerie', 'audit', 'parametres', 'utilisateurs'];
+  const actions = ['lire', 'creer', 'modifier', 'supprimer', 'valider'];
+  const roles = ['admin_plateforme', 'representant', 'membre'];
+
+  const matrix = {
+    admin_plateforme: modules.reduce((acc, m) => { acc[m] = actions; return acc; }, {}),
+    representant: {
+      organisations: ['lire', 'modifier'],
+      membres: ['lire', 'creer', 'modifier'],
+      cotisations: ['lire', 'creer', 'modifier'],
+      decaissements: ['lire', 'creer', 'valider'],
+      opportunites: ['lire', 'creer', 'modifier'],
+      messagerie: ['lire', 'creer'],
+    },
+    membre: {
+      membres: ['lire'],
+      cotisations: ['lire'],
+      decaissements: ['lire', 'creer'],
+      opportunites: ['lire'],
+      messagerie: ['lire', 'creer'],
+    }
+  };
+
+  document.getElementById('permissionsContainer').innerHTML = `
+    <div class="table-wrapper">
+      <table class="table" style="font-size:12px">
+        <thead>
+          <tr>
+            <th>Module / Action</th>
+            ${roles.map(r => `<th style="text-align:center">${r}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${modules.map(mod => actions.map(act => `
+            <tr>
+              <td>${act === 'lire' ? `<strong>${mod}</strong>` : ''} ${act}</td>
+              ${roles.map(role => `
+                <td style="text-align:center">
+                  <input type="checkbox" ${(matrix[role]?.[mod]||[]).includes(act) ? 'checked' : ''} data-role="${role}" data-module="${mod}" data-action="${act}">
+                </td>
+              `).join('')}
+            </tr>
+          `).join('')).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function savePermissions() {
+  const checkboxes = document.querySelectorAll('#permissionsContainer input[type="checkbox"]');
+  const perms = {};
+  checkboxes.forEach(cb => {
+    const { role, module: mod, action } = cb.dataset;
+    if (!perms[role]) perms[role] = {};
+    if (!perms[role][mod]) perms[role][mod] = [];
+    if (cb.checked) perms[role][mod].push(action);
+  });
+  try {
+    await api.put('/utilisateurs/permissions', perms);
+    showToast('Permissions enregistrées !', 'success');
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function renderDemoUsers() {
+  renderUsers([
+    { code: 'U001', prenom: 'Super', nom: 'Admin', email: 'admin@omutass.org', login: 'superadmin', profil: 'admin_plateforme', statut: 'actif', derniere_connexion: new Date().toISOString() },
+    { code: 'U002', prenom: 'Aminata', nom: 'Diallo', email: 'aminata@asm.ml', login: 'adiallo', profil: 'representant', statut: 'actif', organisation_nom: 'ASM', derniere_connexion: new Date(Date.now()-3600000).toISOString() },
+    { code: 'U003', prenom: 'Boubacar', nom: 'Traoré', email: 'btraore@asm.ml', login: 'btraore', profil: 'membre', statut: 'actif', organisation_nom: 'ASM', derniere_connexion: new Date(Date.now()-86400000).toISOString() },
+  ]);
+}
+
+function renderDemoGroupes() {
+  document.getElementById('groupesContainer').innerHTML = `
+    <div class="table-wrapper"><table class="table"><thead><tr><th>Groupe</th><th>Description</th><th>Membres</th></tr></thead>
+    <tbody>
+      <tr><td class="fw-medium">Administrateurs</td><td class="text-muted text-sm">Accès complet plateforme</td><td><span class="badge badge-danger">2</span></td></tr>
+      <tr><td class="fw-medium">Représentants</td><td class="text-muted text-sm">Gestion organisations</td><td><span class="badge badge-primary">15</span></td></tr>
+    </tbody></table></div>`;
+}
+</script>
+</body>
+</html>

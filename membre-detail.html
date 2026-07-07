@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Fiche Membre (GPOEC08)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <!-- En-tête membre -->
+      <div class="detail-header" id="membreHeader">
+        <div class="member-avatar member-avatar-xl" id="membreAvatar">??</div>
+        <div class="detail-header-info">
+          <h2 id="membreName">Chargement...</h2>
+          <div class="detail-header-meta" id="membreMeta"><div class="spinner"></div></div>
+        </div>
+        <div class="detail-header-actions" id="membreActions"></div>
+      </div>
+
+      <!-- Onglets -->
+      <div class="tabs">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="switchTab('infos')">📋 Informations</button>
+          <button class="tab-btn" onclick="switchTab('pieces')">🪪 Pièces d'identité</button>
+          <button class="tab-btn" onclick="switchTab('beneficiaires')">👨‍👩‍👧 Bénéficiaires</button>
+          <button class="tab-btn" onclick="switchTab('cotisations')">💰 Cotisations</button>
+          <button class="tab-btn" onclick="switchTab('decaissements')">📤 Décaissements</button>
+          <button class="tab-btn" onclick="switchTab('historique')">📜 Historique</button>
+        </div>
+
+        <!-- Infos personnelles -->
+        <div class="tab-panel active" id="tab-infos">
+          <div class="d-flex gap-6" style="align-items:flex-start">
+            <div class="card" style="flex:1.5">
+              <div class="card-header">
+                <h4 class="card-title">👤 Données personnelles</h4>
+                <button class="btn btn-sm btn-outline-secondary" onclick="editMembre()">✏️ Modifier</button>
+              </div>
+              <div class="card-body" id="infosPersoContainer"><div class="spinner"></div></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-header"><h4 class="card-title">📍 Adresse & Profession</h4></div>
+              <div class="card-body" id="infosAdresseContainer"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pièces d'identité -->
+        <div class="tab-panel" id="tab-pieces">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">🪪 Pièces d'identité</h4>
+              <button class="btn btn-sm btn-primary" onclick="showModal('modalPiece')">➕ Ajouter</button>
+            </div>
+            <div class="card-body p-0" id="piecesContainer">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bénéficiaires -->
+        <div class="tab-panel" id="tab-beneficiaires">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">👨‍👩‍👧 Bénéficiaires rattachés</h4>
+              <button class="btn btn-sm btn-primary" onclick="showModal('modalBeneficiaire')">➕ Ajouter</button>
+            </div>
+            <div class="card-body p-0" id="beneficiairesContainer">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cotisations -->
+        <div class="tab-panel" id="tab-cotisations">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">💰 Historique des cotisations</h4>
+            </div>
+            <div class="card-body p-0" id="cotisationsMembreContainer">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Décaissements -->
+        <div class="tab-panel" id="tab-decaissements">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">📤 Demandes et versements</h4>
+            </div>
+            <div class="card-body p-0" id="decaisMembreContainer">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historique -->
+        <div class="tab-panel" id="tab-historique">
+          <div class="card">
+            <div class="card-header"><h4 class="card-title">📜 Journal des modifications</h4></div>
+            <div class="card-body" id="historiqueContainer">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Pièce d'identité -->
+<div class="modal-overlay" id="modalPiece">
+  <div class="modal">
+    <div class="modal-header">
+      <h4 class="modal-title">🪪 Ajouter une pièce d'identité</h4>
+      <button class="modal-close" data-modal-close="modalPiece">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="pieceForm">
+        <div class="form-group">
+          <label class="form-label">Type de pièce <span class="required">*</span></label>
+          <select name="type_piece" class="form-control" required>
+            <option value="">— Sélectionner —</option>
+            <option value="CNI">Carte Nationale d'Identité (CNI)</option>
+            <option value="PASSEPORT">Passeport</option>
+            <option value="PERMIS">Permis de conduire</option>
+            <option value="CARTE_SEJOUR">Carte de séjour</option>
+            <option value="AUTRE">Autre</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Numéro <span class="required">*</span></label>
+            <input type="text" name="numero" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date d'expiration</label>
+            <input type="date" name="date_expiration" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fichier (scan/photo)</label>
+          <div class="file-upload-zone" onclick="document.getElementById('pieceFile').click()">
+            <input type="file" id="pieceFile" name="fichier" accept="image/*,.pdf">
+            <div class="upload-icon">📎</div>
+            <p>Cliquez pour sélectionner un fichier<br><small>JPG, PNG, PDF — max 5Mo</small></p>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalPiece">Annuler</button>
+      <button class="btn btn-primary" onclick="savePiece()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Bénéficiaire -->
+<div class="modal-overlay" id="modalBeneficiaire">
+  <div class="modal">
+    <div class="modal-header">
+      <h4 class="modal-title">👨‍👩‍👧 Ajouter un bénéficiaire</h4>
+      <button class="modal-close" data-modal-close="modalBeneficiaire">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="beneficiaireForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom <span class="required">*</span></label>
+            <input type="text" name="prenom" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom <span class="required">*</span></label>
+            <input type="text" name="nom" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Lien de parenté <span class="required">*</span></label>
+            <select name="lien_parente" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="conjoint">Conjoint(e)</option>
+              <option value="enfant">Enfant</option>
+              <option value="parent">Parent</option>
+              <option value="frere_soeur">Frère/Sœur</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date de naissance</label>
+            <input type="date" name="date_naissance" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Téléphone</label>
+          <input type="tel" name="telephone" class="form-control">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalBeneficiaire">Annuler</button>
+      <button class="btn btn-primary" onclick="saveBeneficiaire()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/membres.js"></script>
+<script>
+const membreCode = getUrlParam('code');
+let membreData   = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  if (!membreCode) { showToast('Code membre manquant.', 'error'); return; }
+  await loadMembreDetail();
+});
+
+async function loadMembreDetail() {
+  try {
+    const resp = await api.get(`/membres/${membreCode}`);
+    if (!resp?.success) return;
+    membreData = resp.data;
+    renderHeader(membreData);
+    renderInfosPerso(membreData);
+    renderInfosAdresse(membreData);
+  } catch { renderDemoMembre(); }
+}
+
+function renderHeader(m) {
+  document.title = `OMUTASS — ${m.prenom} ${m.nom}`;
+  document.getElementById('membreAvatar').textContent = `${(m.prenom||'').charAt(0)}${(m.nom||'').charAt(0)}`;
+  document.getElementById('membreName').textContent = `${m.prenom || ''} ${m.nom || ''}`;
+  const badgeMap = { actif: 'badge-success', inactif: 'badge-secondary', suspendu: 'badge-warning', exclu: 'badge-danger' };
+  document.getElementById('membreMeta').innerHTML = `
+    <span class="badge badge-primary">${m.type_membre || 'Membre'}</span>
+    ${m.fonction ? `<span class="meta-item">💼 ${m.fonction}</span>` : ''}
+    <span class="meta-item">📞 ${formatPhone(m.telephone)}</span>
+    ${m.email ? `<span class="meta-item">✉️ ${m.email}</span>` : ''}
+    <span class="meta-item">📅 Adhésion : ${formatDate(m.date_adhesion)}</span>
+    <span class="badge ${badgeMap[m.statut] || 'badge-secondary'}">${m.statut || '—'}</span>
+  `;
+  document.getElementById('membreActions').innerHTML = `
+    <button class="btn btn-outline-secondary btn-sm" onclick="editMembre()">✏️ Modifier</button>
+    <button class="btn btn-outline-warning btn-sm" onclick="changerStatut()">🔄 Statut</button>
+    <a href="cotisations.html?membre=${membreCode}" class="btn btn-outline-primary btn-sm">💰 Cotisations</a>
+  `;
+}
+
+function renderInfosPerso(m) {
+  document.getElementById('infosPersoContainer').innerHTML = `
+    <div class="info-block">
+      <div class="info-row"><div class="info-label">Prénom</div><div class="info-value">${m.prenom||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Nom</div><div class="info-value">${m.nom||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Sexe</div><div class="info-value">${m.sexe==='M'?'♂ Masculin':'♀ Féminin'}</div></div>
+      <div class="info-row"><div class="info-label">Date de naissance</div><div class="info-value">${formatDate(m.date_naissance)}</div></div>
+      <div class="info-row"><div class="info-label">Lieu de naissance</div><div class="info-value">${m.lieu_naissance||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Nationalité</div><div class="info-value">${m.nationalite||'—'}</div></div>
+      <div class="info-row"><div class="info-label">N° Membre</div><div class="info-value fw-medium">${m.num_membre||m.code||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Type membre</div><div class="info-value">${m.type_membre||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Fonction</div><div class="info-value">${m.fonction||'—'}</div></div>
+    </div>
+  `;
+}
+
+function renderInfosAdresse(m) {
+  document.getElementById('infosAdresseContainer').innerHTML = `
+    <div class="info-block">
+      <div class="info-row"><div class="info-label">Profession</div><div class="info-value">${m.profession||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Niveau d'instruction</div><div class="info-value">${m.niveau_instruction||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Pays</div><div class="info-value">${m.pays_libelle||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Ville</div><div class="info-value">${m.ville||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Quartier</div><div class="info-value">${m.quartier||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Rue</div><div class="info-value">${m.rue||'—'}</div></div>
+    </div>
+  `;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b => { if (b.getAttribute('onclick')?.includes(tab)) b.classList.add('active'); });
+
+  if (tab === 'pieces')         loadPieces();
+  if (tab === 'beneficiaires')  loadBeneficiaires();
+  if (tab === 'cotisations')    loadCotisationsMembre();
+  if (tab === 'decaissements')  loadDecaissementsMembre();
+  if (tab === 'historique')     loadHistorique();
+}
+
+async function loadPieces() {
+  try {
+    const resp = await api.get(`/membres/${membreCode}/pieces`);
+    const pieces = resp?.data || [];
+    document.getElementById('piecesContainer').innerHTML = pieces.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Type</th><th>Numéro</th><th>Expiration</th><th>Actions</th></tr></thead>
+      <tbody>${pieces.map(p => `<tr><td>${p.type_libelle||p.type_piece}</td><td>${p.numero}</td><td>${formatDate(p.date_expiration)}</td>
+      <td><button class="btn btn-sm btn-outline-primary" onclick="downloadPiece('${p.code}')">📥 Voir</button></td></tr>`).join('')}
+      </tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">🪪</div><h3>Aucune pièce enregistrée</h3></div>`;
+  } catch {}
+}
+
+async function loadBeneficiaires() {
+  try {
+    const resp = await api.get(`/membres/${membreCode}/beneficiaires`);
+    const bens = resp?.data || [];
+    document.getElementById('beneficiairesContainer').innerHTML = bens.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Nom</th><th>Lien</th><th>Naissance</th><th>Tél</th></tr></thead>
+      <tbody>${bens.map(b => `<tr><td>${b.prenom} ${b.nom}</td><td>${b.lien_parente}</td><td>${formatDate(b.date_naissance)}</td><td>${formatPhone(b.telephone)}</td></tr>`).join('')}
+      </tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">👨‍👩‍👧</div><h3>Aucun bénéficiaire enregistré</h3></div>`;
+  } catch {}
+}
+
+async function loadCotisationsMembre() {
+  try {
+    const resp = await api.get('/cotisations', { membre: membreCode });
+    const items = resp?.data?.items || resp?.data || [];
+    const badgeMap = { paye: 'badge-success', impaye: 'badge-danger', partiel: 'badge-warning' };
+    document.getElementById('cotisationsMembreContainer').innerHTML = items.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Cotisation</th><th>Montant dû</th><th>Payé</th><th>Date</th><th>Statut</th></tr></thead>
+      <tbody>${items.map(c => `<tr>
+        <td>${c.libelle||c.nom}</td>
+        <td>${formatCurrency(c.montant_du||c.montant,'XOF')}</td>
+        <td>${formatCurrency(c.montant_paye||0,'XOF')}</td>
+        <td class="text-muted">${formatDate(c.date_paiement)}</td>
+        <td><span class="badge ${badgeMap[c.statut]||'badge-secondary'}">${c.statut}</span></td>
+      </tr>`).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">💰</div><h3>Aucune cotisation</h3></div>`;
+  } catch {}
+}
+
+async function loadDecaissementsMembre() {
+  try {
+    const resp = await api.get('/decaissements', { membre: membreCode });
+    const items = resp?.data?.items || resp?.data || [];
+    document.getElementById('decaisMembreContainer').innerHTML = items.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Objet</th><th>Montant</th><th>Date</th><th>Statut</th></tr></thead>
+      <tbody>${items.map(d => `<tr><td>${d.objet}</td><td>${formatCurrency(d.montant,'XOF')}</td><td>${formatDate(d.date_demande)}</td><td><span class="badge badge-info">${d.statut}</span></td></tr>`).join('')}
+      </tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">📤</div><h3>Aucun décaissement</h3></div>`;
+  } catch {}
+}
+
+async function loadHistorique() {
+  try {
+    const resp = await api.get(`/membres/${membreCode}/historique`);
+    const items = resp?.data || [];
+    document.getElementById('historiqueContainer').innerHTML = items.length ? `
+      <div class="timeline">
+        ${items.map(h => `
+          <div class="timeline-item">
+            <div class="timeline-date">${formatDateTime(h.date)}</div>
+            <div class="timeline-content">${h.action} — <span class="text-muted">${h.utilisateur}</span></div>
+          </div>
+        `).join('')}
+      </div>
+    ` : `<div class="empty-state"><div class="empty-icon">📜</div><h3>Aucun historique</h3></div>`;
+  } catch {}
+}
+
+function editMembre() {
+  // Rediriger vers la page membres avec le code
+  window.location.href = `membres.html?edit=${membreCode}`;
+}
+
+function changerStatut() {
+  const newStatut = prompt('Nouveau statut (actif/suspendu/exclu) :');
+  if (!newStatut) return;
+  const motif = prompt('Motif :');
+  if (!motif) return;
+  api.put(`/membres/${membreCode}/statut`, { statut: newStatut, motif })
+    .then(() => { showToast('Statut mis à jour !', 'success'); loadMembreDetail(); })
+    .catch(() => showToast('Erreur.', 'error'));
+}
+
+async function savePiece() {
+  const formData = new FormData(document.getElementById('pieceForm'));
+  try {
+    await api.upload(`/membres/${membreCode}/pieces`, formData);
+    hideModal('modalPiece');
+    showToast('Pièce enregistrée !', 'success');
+    loadPieces();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function saveBeneficiaire() {
+  if (!validateForm('beneficiaireForm')) return;
+  const data = getFormData('beneficiaireForm');
+  try {
+    await api.post(`/membres/${membreCode}/beneficiaires`, data);
+    hideModal('modalBeneficiaire');
+    showToast('Bénéficiaire ajouté !', 'success');
+    loadBeneficiaires();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function downloadPiece(code) { window.open(`/api/membres/${membreCode}/pieces/${code}/download`, '_blank'); }
+
+function renderDemoMembre() {
+  membreData = { code: 'M001', prenom: 'Aminata', nom: 'Diallo', sexe: 'F', telephone: '+22376543210', email: 'aminata@demo.ml', fonction: 'Présidente', type_membre: 'Fondateur', statut: 'actif', date_adhesion: '2022-01-15', date_naissance: '1985-03-20', profession: 'Commerçante', ville: 'Bamako', quartier: 'Badalabougou' };
+  renderHeader(membreData);
+  renderInfosPerso(membreData);
+  renderInfosAdresse(membreData);
+}
+</script>
+</body>
+</html>

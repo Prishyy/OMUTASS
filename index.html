@@ -1,0 +1,4207 @@
+﻿<!doctype html>
+<html lang="fr" data-lang="fr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="OMUTASS — Plateforme africaine de gestion des associations, mutuelles et ONG"
+        />
+        <title>OMUTASS — Bienvenue</title>
+        <link rel="stylesheet" href="assets/css/style.css" />
+        <style>
+            /* =============================================================
+       PAGE D'ACCUEIL — Styles
+    ============================================================= */
+
+            body {
+                background-color:  rgb(115, 168, 118);
+                overflow-x: hidden;
+            }
+
+            :root {
+                --default-green: #a0daa9;
+                --hero-bg: #c9d4c5;
+                --card-bg: #f5f5f0;
+            }
+
+            /* ---- NAVBAR ---- */
+            .home-nav {
+                position: sticky;
+                top: 0;
+                z-index: 900;
+                background: #a0daa9;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                transition: background 0.45s ease;
+            }
+            .nav-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                display: flex;
+                align-items: center;
+                padding: 0 24px;
+                height: 64px;
+                gap: 4px;
+            }
+            .nav-logo {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                text-decoration: none;
+                margin-right: 14px;
+                flex-shrink: 0;
+            }
+            .nav-logo-box {
+                width: 50px;
+                height: 46px;
+                background: #E8F0E8;
+                border: 2px solid rgba(0, 0, 0, 0.12);
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 11px;
+                color: #555;
+                font-weight: 700;
+                text-align: center;
+                line-height: 1.2;
+            }
+            .nav-logo-text {
+                font-size: 22px;
+                font-weight: 900;
+                color: #1b5e20;
+                letter-spacing: 2px;
+                font-family: Georgia, serif;
+                transition: color 0.3s;
+            }
+            .home-nav.country-active .nav-logo-text {
+                color: #fff;
+            }
+
+            .nav-links {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                flex: 1;
+            }
+            .nav-link-item {
+                padding: 7px 11px;
+                color: rgba(0, 0, 0, 0.72);
+                font-size: 14px;
+                font-weight: 500;
+                border-radius: 6px;
+                transition: all 0.2s;
+                cursor: pointer;
+                border: none;
+                background: none;
+                text-decoration: none;
+                white-space: nowrap;
+                font-family: inherit;
+            }
+            .nav-link-item:hover {
+                background: rgba(0, 0, 0, 0.08);
+                text-decoration: none;
+            }
+            .home-nav.country-active .nav-link-item {
+                color: rgba(232, 240, 232, 0.95);
+            }
+            .home-nav.country-active .nav-link-item:hover {
+                background: rgba(232, 240, 232, 0.2);
+            }
+
+            /* Langue — en premier */
+            .nav-lang-toggle {
+                display: flex;
+                align-items: center;
+                background: rgba(0, 0, 0, 0.1);
+                border-radius: 20px;
+                padding: 3px;
+                margin-right: 4px;
+            }
+            .home-nav.country-active .nav-lang-toggle {
+                background: rgba(232, 240, 232, 0.25);
+            }
+            .nav-lang-btn {
+                padding: 4px 11px;
+                border-radius: 16px;
+                font-size: 12px;
+                font-weight: 700;
+                border: none;
+                background: none;
+                cursor: pointer;
+                color: rgba(0, 0, 0, 0.6);
+                transition: all 0.2s;
+                font-family: inherit;
+            }
+            .nav-lang-btn.active {
+                background: #E8F0E8;
+                color: #2e7d32;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+            }
+            .home-nav.country-active .nav-lang-btn {
+                color: rgba(232, 240, 232, 0.8);
+            }
+            .home-nav.country-active .nav-lang-btn.active {
+                background: rgba(232, 240, 232, 0.35);
+                color: #304830;
+            }
+
+            /* Dropdown Pays */
+            .nav-dropdown-wrap {
+                position: relative;
+            }
+            .nav-dropdown-menu {
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 0;
+                background: #E8F0E8;
+                border-radius: 10px;
+                min-width: 210px;
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.13);
+                padding: 8px;
+                display: none;
+                z-index: 999;
+                border: 1px solid rgba(0, 0, 0, 0.07);
+            }
+            .nav-dropdown-menu.open {
+                display: block;
+            }
+            .nav-dropdown-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 12px;
+                border-radius: 7px;
+                cursor: pointer;
+                font-size: 14px;
+                color: #333;
+                transition: background 0.15s;
+                border: none;
+                background: none;
+                width: 100%;
+                text-align: left;
+                font-family: inherit;
+            }
+            .nav-dropdown-item:hover {
+                background: #f0f7f1;
+            }
+            .nav-dropdown-item.selected {
+                background: #e8f5e9;
+                color: #2e7d32;
+                font-weight: 600;
+            }
+            .nav-dropdown-item .di-flag {
+                font-size: 18px;
+            }
+
+            /* CTA */
+            .nav-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-left: 10px;
+                flex-shrink: 0;
+            }
+            .nav-btn-outline {
+                padding: 8px 18px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 600;
+                border: 2px solid rgba(0, 0, 0, 0.25);
+                color: rgba(0, 0, 0, 0.7);
+                background: rgba(232, 240, 232, 0.6);
+                cursor: pointer;
+                transition: all 0.2s;
+                font-family: inherit;
+            }
+            .nav-btn-outline:hover {
+                background: rgba(232, 240, 232, 0.85);
+            }
+            .home-nav.country-active .nav-btn-outline {
+                border-color: rgba(232, 240, 232, 0.8);
+                color: #304830;
+                background: rgba(232, 240, 232, 0.2);
+            }
+            .home-nav.country-active .nav-btn-outline:hover {
+                background: rgba(232, 240, 232, 0.35);
+            }
+            .nav-btn-filled {
+                padding: 8px 18px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 600;
+                border: 2px solid rgba(0, 0, 0, 0.3);
+                color: #fff;
+                background: rgba(0, 0, 0, 0.25);
+                cursor: pointer;
+                transition: all 0.2s;
+                font-family: inherit;
+            }
+            .nav-btn-filled:hover {
+                background: rgba(0, 0, 0, 0.4);
+            }
+            .home-nav.country-active .nav-btn-filled {
+                background: rgba(232, 240, 232, 0.3);
+                border-color: rgba(232, 240, 232, 0.7);
+            }
+            .home-nav.country-active .nav-btn-filled:hover {
+                background: rgba(232, 240, 232, 0.45);
+            }
+
+            /* ---- COUNTRY BANNER ---- */
+            .country-banner {
+                background: #a0daa9;
+                padding: 18px 0;
+                transition: background 0.45s ease;
+                min-height: 70px;
+            }
+            .banner-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 24px;
+            }
+
+            .banner-country-info {
+                display: none;
+                align-items: center;
+                gap: 28px;
+                flex-wrap: wrap;
+            }
+            .banner-country-info.visible {
+                display: flex;
+            }
+            .banner-code {
+                font-size: 52px;
+                font-weight: 900;
+                color: rgba(0, 0, 0, 0.5);
+                font-style: italic;
+                line-height: 1;
+                min-width: 110px;
+                flex-shrink: 0;
+            }
+            .banner-armoirie-box {
+                background: #D0E0D0;
+                border-radius: 12px;
+                padding: 12px 20px;
+                text-align: center;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                min-width: 128px;
+            }
+            .banner-armoirie-box .arm-img {
+                font-size: 30px;
+            }
+            .banner-armoirie-box .arm-label {
+                font-size: 10px;
+                color: #888;
+                margin-top: 4px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            .banner-infos {
+                display: flex;
+                gap: 20px;
+                flex-wrap: wrap;
+                flex: 1;
+            }
+            .banner-info-col {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                min-width: 80px;
+            }
+            .banner-info-col .bil {
+                font-size: 10px;
+                font-weight: 700;
+                color: rgba(0, 0, 0, 0.42);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            .banner-info-col .biv {
+                font-size: 13px;
+                font-weight: 600;
+                color: rgba(0, 0, 0, 0.72);
+            }
+            .banner-tutelle {
+                margin-top: 10px;
+                padding: 7px 14px;
+                background: rgba(0, 0, 0, 0.1);
+                border-radius: 8px;
+                display: none;
+                align-items: center;
+                gap: 8px;
+            }
+            .banner-tutelle.visible {
+                display: flex;
+            }
+            .banner-tutelle .bt-label {
+                font-size: 11px;
+                color: rgba(0, 0, 0, 0.45);
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+            .banner-tutelle .bt-name {
+                font-size: 13px;
+                font-weight: 600;
+                color: rgba(0, 0, 0, 0.72);
+            }
+            .banner-reset-btn {
+                margin-left: auto;
+                padding: 6px 12px;
+                background: rgba(0, 0, 0, 0.1);
+                border: none;
+                border-radius: 6px;
+                font-size: 12px;
+                cursor: pointer;
+                color: rgba(0, 0, 0, 0.55);
+                transition: all 0.2s;
+                white-space: nowrap;
+                font-family: inherit;
+            }
+            .banner-reset-btn:hover {
+                background: rgba(0, 0, 0, 0.18);
+            }
+
+            /* ---- HERO SECTION ---- */
+            .hero-section {
+                background: transparent;
+                padding: 56px 0 64px;
+            }
+            .hero-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 24px;
+                display: grid;
+                grid-template-columns: 1fr 380px;
+                gap: 48px;
+                align-items: start;
+            }
+
+            .action-cards-area {
+                position: relative;
+                min-height: 510px;
+            }
+
+            .action-card {
+                background: var(--card-bg);
+                border-radius: 20px;
+                padding: 28px 32px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+                cursor: pointer;
+                transition:
+                    transform 0.22s,
+                    box-shadow 0.22s;
+                position: absolute;
+                border: 2px solid transparent;
+            }
+            /* Survol : la carte monte au-dessus de toutes les autres */
+            .action-card:hover {
+                transform: translateY(-5px) scale(1.01);
+                box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14);
+                z-index: 20 !important;
+                border-color: rgba(0, 0, 0, 0.07);
+            }
+            .action-card.card-adhesion {
+                width: 285px;
+                height: 220px;
+                top: 0;
+                left: 120px;
+                z-index: 3;
+            }
+            .action-card.card-expression {
+                width: 280px;
+                height: 195px;
+                top: 165px;
+                left: 248px;
+                z-index: 2;
+            }
+            .action-card.card-connexion {
+                width: 294px;
+                height: 220px;
+                top: 262px;
+                left: 0;
+                z-index: 1;
+            }
+            .ac-icon {
+                font-size: 30px;
+                margin-bottom: 10px;
+            }
+            .ac-title {
+                font-size: 19px;
+                font-weight: 800;
+                color: #2a2a2a;
+                margin-bottom: 8px;
+            }
+            .ac-desc {
+                font-size: 13px;
+                color: #666;
+                line-height: 1.55;
+            }
+
+            .services-title {
+                font-size: 30px;
+                font-weight: 800;
+                color: #1a1a1a;
+                margin-bottom: 20px;
+                text-align: center;
+            }
+            .service-card {
+                background: #E8F0E8;
+                border-radius: 14px;
+                padding: 20px 22px;
+                margin-bottom: 14px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            }
+            .service-card-title {
+                font-weight: 700;
+                color: #1a1a1a;
+                margin-bottom: 6px;
+                font-size: 14px;
+            }
+            .service-card-desc {
+                font-size: 13px;
+                color: #555;
+                line-height: 1.6;
+            }
+
+            /* ---- HOW IT WORKS ---- */
+            .how-section {
+                background: #E8F0E8;
+                padding: 64px 0;
+            }
+            .how-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 24px;
+            }
+            .section-heading {
+                text-align: center;
+                font-size: 28px;
+                font-weight: 800;
+                color: #1a1a1a;
+                margin-bottom: 12px;
+            }
+            .section-sub {
+                text-align: center;
+                font-size: 15px;
+                color: #666;
+                margin-bottom: 48px;
+            }
+            .steps-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 32px;
+            }
+            .step-item {
+                text-align: center;
+                padding: 32px 24px;
+                border-radius: 16px;
+                background: #f9f9f7;
+            }
+            .step-num {
+                width: 52px;
+                height: 52px;
+                border-radius: 50%;
+                background: #2e7d32;
+                color: #fff;
+                font-size: 20px;
+                font-weight: 800;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 16px;
+            }
+            .step-icon {
+                font-size: 36px;
+                margin-bottom: 12px;
+            }
+            .step-title {
+                font-size: 16px;
+                font-weight: 700;
+                color: #1a1a1a;
+                margin-bottom: 8px;
+            }
+            .step-desc {
+                font-size: 13px;
+                color: #666;
+                line-height: 1.6;
+            }
+
+            /* ---- 6 PAYS ---- */
+            .countries-section {
+                background: transparent;
+                padding: 64px 0;
+            }
+            .countries-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 24px;
+            }
+            .countries-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+            .country-item {
+                background: #E8F0E8;
+                border-radius: 16px;
+                padding: 22px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+                cursor: pointer;
+                transition: all 0.2s;
+                border: 2px solid transparent;
+                display: flex;
+                align-items: center;
+                gap: 14px;
+            }
+            .country-item:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            }
+            .country-item.selected {
+                border-color: #2e7d32;
+            }
+            .country-flag-big {
+                font-size: 34px;
+            }
+            .country-item-info {
+                flex: 1;
+            }
+            .country-item-name {
+                font-size: 15px;
+                font-weight: 700;
+                color: #1a1a1a;
+            }
+            .country-item-meta {
+                font-size: 12px;
+                color: #888;
+                margin-top: 2px;
+            }
+            .country-item-lang {
+                display: inline-block;
+                margin-top: 5px;
+                padding: 2px 8px;
+                border-radius: 10px;
+                font-size: 11px;
+                font-weight: 600;
+                background: #e8f5e9;
+                color: #2e7d32;
+            }
+            .country-item-lang.en {
+                background: #e3f2fd;
+                color: #1565c0;
+            }
+
+            /* ---- STATS ---- */
+            .stats-section {
+                background: #1b5e20;
+                padding: 56px 0;
+            }
+            .stats-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 24px;
+            }
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 32px;
+            }
+            .stat-item {
+                text-align: center;
+            }
+            .stat-value {
+                font-size: 40px;
+                font-weight: 900;
+                color: #fff;
+                line-height: 1;
+                margin-bottom: 6px;
+            }
+            .stat-label {
+                font-size: 14px;
+                color: rgba(232, 240, 232, 0.85);
+                font-weight: 500;
+            }
+
+            /* ---- FOOTER ---- */
+            .home-footer {
+                background: #304830;
+                color: rgba(232, 240, 232, 0.75);
+                padding: 56px 0 24px;
+            }
+            .footer-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 24px;
+            }
+            .footer-grid {
+                display: grid;
+                grid-template-columns: 2fr 1fr 1fr 1fr;
+                gap: 40px;
+                margin-bottom: 40px;
+            }
+            .footer-brand h3 {
+                color: #fff;
+                font-size: 20px;
+                margin-bottom: 12px;
+                font-family: Georgia, serif;
+                letter-spacing: 2px;
+            }
+            .footer-brand p {
+                font-size: 13px;
+                line-height: 1.7;
+            }
+            .footer-flags {
+                display: flex;
+                gap: 8px;
+                margin-top: 14px;
+                font-size: 22px;
+            }
+            .footer-col h4 {
+                color: #fff;
+                font-size: 14px;
+                font-weight: 600;
+                margin-bottom: 16px;
+            }
+            .footer-links {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .footer-links a {
+                color: rgba(232, 240, 232, 0.65);
+                font-size: 13px;
+                text-decoration: none;
+                transition: color 0.2s;
+            }
+            .footer-links a:hover {
+                color: #fff;
+                text-decoration: none;
+            }
+            .footer-bottom {
+                border-top: 1px solid rgba(232, 240, 232, 0.15);
+                padding-top: 24px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 12px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            /* ---- MODALS WIZARD ---- */
+            .wizard-step-panel {
+                display: none;
+            }
+            .wizard-step-panel.active {
+                display: block;
+                animation: fadeInUp 0.22s ease;
+            }
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(8px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .step-sublabel {
+                font-size: 14px;
+                color: #888;
+                margin-bottom: 20px;
+            }
+
+            .type-selector {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+                margin: 8px 0 16px;
+            }
+            .type-card {
+                border: 2px solid #e0e0e0;
+                border-radius: 14px;
+                padding: 22px 16px;
+                cursor: pointer;
+                transition: all 0.2s;
+                text-align: center;
+            }
+            .type-card:hover,
+            .type-card.selected {
+                border-color: var(--color-primary);
+                background: var(--color-primary-light);
+            }
+            .tc-icon {
+                font-size: 38px;
+                margin-bottom: 10px;
+            }
+            .tc-title {
+                font-weight: 700;
+                color: #222;
+                margin-bottom: 5px;
+                font-size: 15px;
+            }
+            .tc-desc {
+                font-size: 12px;
+                color: #777;
+                line-height: 1.5;
+            }
+
+            .org-main-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+            .ot-card {
+                border: 2px solid #e0e0e0;
+                border-radius: 14px;
+                padding: 18px 12px;
+                cursor: pointer;
+                transition: all 0.2s;
+                text-align: center;
+            }
+            .ot-card:hover,
+            .ot-card.selected {
+                border-color: var(--color-primary);
+                background: var(--color-primary-light);
+            }
+            .ot-icon {
+                font-size: 30px;
+                margin-bottom: 8px;
+            }
+            .ot-title {
+                font-weight: 700;
+                color: #222;
+                font-size: 14px;
+            }
+
+            .subtype-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+                gap: 10px;
+                margin: 8px 0 16px;
+            }
+            .st-item {
+                border: 2px solid #e0e0e0;
+                border-radius: 10px;
+                padding: 11px 14px;
+                cursor: pointer;
+                transition: all 0.2s;
+                font-size: 13px;
+                font-weight: 500;
+                color: #444;
+            }
+            .st-item:hover,
+            .st-item.selected {
+                border-color: var(--color-primary);
+                background: var(--color-primary-light);
+                color: var(--color-primary-dark);
+                font-weight: 600;
+            }
+
+            .age-warning {
+                background: #E8D8A8;
+                border: 1px solid #F39C12;
+                border-radius: 8px;
+                padding: 10px 14px;
+                color: #856404;
+                display: none;
+                gap: 8px;
+                align-items: center;
+                margin-top: 6px;
+                font-size: 13px;
+            }
+            .age-warning.visible {
+                display: flex;
+            }
+
+            .doc-row {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px 14px;
+                border: 2px dashed #ddd;
+                border-radius: 10px;
+                margin-bottom: 10px;
+                cursor: pointer;
+                transition: all 0.2s;
+                position: relative;
+                overflow: hidden;
+            }
+            .doc-row:hover {
+                border-color: var(--color-primary);
+                background: var(--color-primary-light);
+            }
+            .doc-row.uploaded {
+                border-style: solid;
+                border-color: var(--color-success);
+                background: var(--color-success-light);
+            }
+            .doc-row input[type="file"] {
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                cursor: pointer;
+                width: 100%;
+                height: 100%;
+            }
+            .doc-row .dr-icon {
+                font-size: 24px;
+                pointer-events: none;
+            }
+            .doc-row .dr-info {
+                flex: 1;
+                pointer-events: none;
+            }
+            .doc-row .dr-name {
+                font-size: 13px;
+                font-weight: 600;
+                color: #333;
+            }
+            .doc-row .dr-status {
+                font-size: 11px;
+                color: #999;
+                margin-top: 2px;
+            }
+            .doc-row.uploaded .dr-status {
+                color: var(--color-success);
+            }
+            .doc-row .dr-req {
+                font-size: 11px;
+                color: #e74c3c;
+                margin-left: auto;
+                pointer-events: none;
+            }
+
+            .pack-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+                margin: 12px 0 16px;
+            }
+            .pack-card {
+                border: 2px solid #e0e0e0;
+                border-radius: 14px;
+                padding: 18px 12px;
+                cursor: pointer;
+                transition: all 0.2s;
+                text-align: center;
+                position: relative;
+            }
+            .pack-card.selected {
+                border-color: var(--color-primary);
+                background: var(--color-primary-light);
+            }
+            .pack-card.popular::before {
+                content: "Populaire";
+                position: absolute;
+                top: -10px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--color-primary);
+                color: #fff;
+                font-size: 10px;
+                font-weight: 700;
+                padding: 2px 10px;
+                border-radius: 10px;
+                white-space: nowrap;
+            }
+            .pk-duration {
+                font-size: 13px;
+                color: #888;
+                margin-bottom: 6px;
+            }
+            .pk-price {
+                font-size: 24px;
+                font-weight: 900;
+                color: var(--color-primary-dark);
+                margin-bottom: 2px;
+            }
+            .pk-unit {
+                font-size: 11px;
+                color: #aaa;
+            }
+
+            .signature-zone {
+                border: 2px dashed #ccc;
+                border-radius: 10px;
+                height: 88px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #aaa;
+                font-size: 13px;
+                cursor: pointer;
+                margin: 8px 0;
+                transition: all 0.2s;
+            }
+            .signature-zone:hover {
+                border-color: var(--color-primary);
+                color: var(--color-primary);
+                background: var(--color-primary-light);
+            }
+            .signature-zone.signed {
+                border-color: var(--color-success);
+                color: var(--color-success);
+                background: var(--color-success-light);
+                border-style: solid;
+            }
+
+            /* Organization type selection cards */
+            .a1-type-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+                margin-top: 8px;
+            }
+            .a1-type-card {
+                border: 2px solid #e0e0e0;
+                border-radius: 12px;
+                padding: 16px 12px;
+                cursor: pointer;
+                transition: all 0.2s;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+            .a1-type-card:hover,
+            .a1-type-card.selected {
+                border-color: var(--color-primary);
+                background: var(--color-primary-light);
+            }
+            .a1t-icon {
+                font-size: 32px;
+            }
+            .a1t-label {
+                font-weight: 600;
+                color: #333;
+                font-size: 14px;
+            }
+
+            .success-state {
+                text-align: center;
+                padding: 36px 16px;
+            }
+            .ss-icon {
+                font-size: 64px;
+                margin-bottom: 14px;
+            }
+            .ss-title {
+                font-size: 22px;
+                font-weight: 800;
+                color: var(--color-success);
+                margin-bottom: 10px;
+            }
+            .ss-desc {
+                font-size: 14px;
+                color: #555;
+                line-height: 1.7;
+            }
+
+            .amount-grid {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin: 10px 0 16px;
+            }
+            .amount-btn {
+                padding: 10px 18px;
+                border: 2px solid #e0e0e0;
+                border-radius: 8px;
+                background: none;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 600;
+                color: #444;
+                transition: all 0.2s;
+                font-family: inherit;
+            }
+            .amount-btn:hover,
+            .amount-btn.selected {
+                border-color: var(--color-primary);
+                background: var(--color-primary-light);
+                color: var(--color-primary-dark);
+            }
+
+            /* ---- RESPONSIVE ---- */
+            @media (max-width: 900px) {
+                .hero-container {
+                    grid-template-columns: 1fr;
+                }
+                .services-area {
+                    order: -1;
+                }
+                .action-cards-area {
+                    min-height: auto;
+                }
+                .action-card {
+                    position: static !important;
+                    width: 100% !important;
+                    height: auto !important;
+                    margin-bottom: 14px;
+                }
+                .steps-grid {
+                    grid-template-columns: 1fr;
+                }
+                .countries-grid {
+                    grid-template-columns: 1fr 1fr;
+                }
+                .stats-grid {
+                    grid-template-columns: 1fr 1fr;
+                }
+                .footer-grid {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+            @media (max-width: 640px) {
+                .nav-links {
+                    display: none;
+                }
+                .type-selector {
+                    grid-template-columns: 1fr;
+                }
+                .pack-grid {
+                    grid-template-columns: 1fr;
+                }
+                .countries-grid {
+                    grid-template-columns: 1fr;
+                }
+                .footer-grid {
+                    grid-template-columns: 1fr;
+                    gap: 24px;
+                }
+                .banner-infos {
+                    gap: 12px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- NAVBAR -->
+        <nav class="home-nav" id="mainNav">
+            <div class="nav-container">
+                <a href="index.html" class="nav-logo">
+                    <div class="nav-logo-box">LOGO</div>
+                    <span class="nav-logo-text">OMUTASS</span>
+                </a>
+                <div class="nav-links">
+                    <a
+                        href="#how-section"
+                        class="nav-link-item"
+                        data-i18n="fonctionnalites"
+                        >Fonctionnalités</a
+                    >
+                    <button
+                        class="nav-link-item"
+                        onclick="openModal('inscriptionModal')"
+                        data-i18n="sinscrire"
+                    >
+                        S'inscrire
+                    </button>
+                    <button
+                        class="nav-link-item"
+                        onclick="openModal('donModal')"
+                        data-i18n="faireUnDon"
+                    >
+                        Faire un don
+                    </button>
+                    <a
+                        href="pages/opportunites.html"
+                        class="nav-link-item"
+                        data-i18n="opportunites"
+                        >Opportunités</a
+                    >
+                    <!-- 1. LANGUE EN PREMIER -->
+                    <div class="nav-lang-toggle">
+                        <button
+                            class="nav-lang-btn active"
+                            id="langBtnFr"
+                            onclick="selectLang('fr')"
+                        >
+                            🇫🇷 FR
+                        </button>
+                        <button
+                            class="nav-lang-btn"
+                            id="langBtnEn"
+                            onclick="selectLang('en')"
+                        >
+                            🇬🇧 EN
+                        </button>
+                    </div>
+                    <!-- 2. PAYS -->
+                    <div class="nav-dropdown-wrap">
+                        <button
+                            class="nav-link-item"
+                            id="paysNavBtn"
+                            onclick="togglePaysDropdown()"
+                            data-i18n="pays"
+                        >
+                            Pays ▾
+                        </button>
+                        <div class="nav-dropdown-menu" id="paysDropdown"></div>
+                    </div>
+                </div>
+                <div class="nav-actions">
+                    <button
+                        class="nav-btn-outline"
+                        onclick="window.location.href = 'pages/connexion.html'"
+                        data-i18n="connexion"
+                    >
+                        Connexion
+                    </button>
+                    <button
+                        class="nav-btn-filled"
+                        onclick="openModal('inscriptionModal')"
+                        data-i18n="inscription"
+                    >
+                        Inscription
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- COUNTRY BANNER — vide par défaut -->
+        <section class="country-banner" id="countryBanner">
+            <div class="banner-container">
+                <div class="banner-country-info" id="bannerCountryInfo">
+                    <div class="banner-code" id="bannerCode">—</div>
+                    <div class="banner-armoirie-box">
+                        <div class="arm-img" id="bannerArmoirie">🏳️</div>
+                        <div class="arm-label">Armoirie du pays</div>
+                    </div>
+                    <div class="banner-infos">
+                        <div class="banner-info-col">
+                            <span class="bil">Devise du pays</span
+                            ><span class="biv" id="bannerDevise">—</span>
+                        </div>
+                        <div class="banner-info-col">
+                            <span class="bil">Devise (Monnaie)</span
+                            ><span class="biv" id="bannerMonnaie">—</span>
+                        </div>
+                        <div class="banner-info-col">
+                            <span class="bil">Langue</span
+                            ><span class="biv" id="bannerLangue">—</span>
+                        </div>
+                        <div class="banner-info-col">
+                            <span class="bil">Longitude</span
+                            ><span class="biv" id="bannerLongitude">—</span>
+                        </div>
+                        <div class="banner-info-col">
+                            <span class="bil">Latitude</span
+                            ><span class="biv" id="bannerLatitude">—</span>
+                        </div>
+                    </div>
+                    <button class="banner-reset-btn" onclick="resetCountry()">
+                        ✕ Changer
+                    </button>
+                </div>
+                <div class="banner-tutelle" id="bannerTutelle">
+                    <span>🏛️</span>
+                    <span class="bt-label" data-i18n="tutelle"
+                        >Structure de tutelle :</span
+                    >
+                    <span class="bt-name" id="bannerTutelleName">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- HERO SECTION -->
+        <section class="hero-section" id="heroSection">
+            <div class="hero-container">
+                <div class="action-cards-area">
+                    <div
+                        class="action-card card-adhesion"
+                        onclick="openModal('inscriptionModal')"
+                    >
+                        <div class="ac-icon">🤝</div>
+                        <div class="ac-title" data-i18n="adhesion">
+                            Adhésion
+                        </div>
+                        <div class="ac-desc" data-i18n="adhesionDesc">
+                            Rejoignez une organisation. Remplissez votre dossier
+                            d'adhésion en quelques étapes.
+                        </div>
+                    </div>
+                    <div
+                        class="action-card card-expression"
+                        onclick="
+                            window.location.href = 'pages/opportunites.html'
+                        "
+                    >
+                        <div class="ac-icon">📢</div>
+                        <div class="ac-title" data-i18n="expression">
+                            Expression
+                        </div>
+                        <div class="ac-desc" data-i18n="expressionDesc">
+                            Partagez vos opportunités et annonces avec la
+                            communauté.
+                        </div>
+                    </div>
+                    <div
+                        class="action-card card-connexion"
+                        onclick="window.location.href = 'pages/connexion.html'"
+                    >
+                        <div class="ac-icon">🔐</div>
+                        <div class="ac-title" data-i18n="connexionCard">
+                            Connexion
+                        </div>
+                        <div class="ac-desc" data-i18n="connexionDesc">
+                            Accédez à votre espace membre ou responsable
+                            d'organisation.
+                        </div>
+                    </div>
+                </div>
+                <div class="services-area">
+                    <h2 class="services-title" data-i18n="nosServices">
+                        Nos services
+                    </h2>
+                    <div class="service-card">
+                        <div class="service-card-title">
+                            📊 Pilotage et maîtrise des portefeuilles
+                        </div>
+                        <div class="service-card-desc">
+                            Tableaux de bord et outils d'extraction de données
+                            pour une vision claire de vos activités et de vos
+                            adhérents.
+                        </div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-title">
+                            ⚡ Agilité et rapidité de déploiement
+                        </div>
+                        <div class="service-card-desc">
+                            Solution en mode SaaS, intégration facile et
+                            personnalisation rapide pour s'adapter à vos
+                            spécificités.
+                        </div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-title">
+                            🔒 Sécurité et traçabilité
+                        </div>
+                        <div class="service-card-desc">
+                            Protection des données, piste d'audit complète et
+                            gestion des habilitations pour une maîtrise totale.
+                        </div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-title">
+                            💬 Messagerie et communication
+                        </div>
+                        <div class="service-card-desc">
+                            Échangez directement avec les membres et les
+                            responsables depuis la plateforme.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="how-section" id="how-section">
+            <div class="how-container">
+                <h2 class="section-heading" data-i18n="commentCaMarche">
+                    Comment ça marche ?
+                </h2>
+                <p class="section-sub">
+                    Rejoignez la plateforme en 3 étapes simples
+                </p>
+                <div class="steps-grid">
+                    <div class="step-item">
+                        <div class="step-num">1</div>
+                        <div class="step-icon">📝</div>
+                        <div class="step-title" data-i18n="howStep1Title">Inscrivez-vous</div>
+                        <div class="step-desc" data-i18n="howStep1Desc">
+                            Choisissez votre profil et remplissez le formulaire
+                            d'inscription.
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-num">2</div>
+                        <div class="step-icon">🏢</div>
+                        <div class="step-title" data-i18n="howStep2Title">
+                            Choisissez votre organisation
+                        </div>
+                        <div class="step-desc" data-i18n="howStep2Desc">
+                            Sélectionnez une organisation existante dans votre
+                            pays ou créez la vôtre.
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-num">3</div>
+                        <div class="step-icon">🚀</div>
+                        <div class="step-title" data-i18n="howStep3Title">Commencez à utiliser</div>
+                        <div class="step-desc" data-i18n="howStep3Desc">
+                            Recevez vos identifiants par e-mail et accédez
+                            immédiatement à tous les services.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6 PAYS -->
+        <section class="countries-section" id="pays-section">
+            <div class="countries-container">
+                <h2 class="section-heading" data-i18n="nos6Pays">Nos 6 pays couverts</h2>
+                <p class="section-sub" data-i18n="paysSectionDesc">
+                    Sélectionnez un pays pour personnaliser votre expérience
+                </p>
+                <div class="countries-grid" id="countriesGrid"></div>
+            </div>
+        </section>
+
+        <!-- STATS -->
+        <section class="stats-section">
+            <div class="stats-container">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">6</div>
+                        <div class="stat-label" data-i18n="paysCouverts">Pays couverts</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">500+</div>
+                        <div class="stat-label" data-i18n="organisations">Organisations</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">10 000+</div>
+                        <div class="stat-label" data-i18n="membresActifs">Membres actifs</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">98%</div>
+                        <div class="stat-label" data-i18n="satisfaction">Satisfaction</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="home-footer">
+            <div class="footer-container">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <h3>OMUTASS</h3>
+                        <p data-i18n="footerTagline">
+                            Plateforme africaine de gestion des organisations
+                            d'entraide : associations, mutuelles et ONG.
+                        </p>
+                        <div class="footer-flags">🇲🇱 🇧🇫 🇧🇯 🇨🇮 🇳🇬 🇲🇬</div>
+                    </div>
+                    <div class="footer-col">
+                        <h4 data-i18n="plateforme">Plateforme</h4>
+                        <div class="footer-links">
+                            <a href="#how-section" data-i18n="fonctionnalites">Fonctionnalités</a>
+                            <a href="#pays-section" data-i18n="pays">Pays</a>
+                            <a href="pages/opportunites.html" data-i18n="opportunites">Opportunités</a>
+                            <a
+                                href="#"
+                                onclick="
+                                    openModal('inscriptionModal');
+                                    return false;
+                                "
+                                data-i18n="sinscrire"
+                                >S'inscrire</a
+                            >
+                        </div>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Organisations</h4>
+                        <div class="footer-links">
+                            <a href="#">Associations</a>
+                            <a href="#">Mutuelles</a>
+                            <a href="#">ONG</a>
+                        </div>
+                    </div>
+                    <div class="footer-col">
+                        <h4 data-i18n="compte">Compte</h4>
+                        <div class="footer-links">
+                            <a href="pages/connexion.html" data-i18n="connexion">Connexion</a>
+                            <a
+                                href="#"
+                                onclick="
+                                    openModal('inscriptionModal');
+                                    return false;
+                                "
+                                data-i18n="inscription"
+                                >Inscription</a
+                            >
+                            <a
+                                href="#"
+                                onclick="
+                                    openModal('donModal');
+                                    return false;
+                                "
+                                data-i18n="faireUnDon"
+                                >Faire un don</a
+                            >
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <span data-i18n="tousDroits">© 2024 OMUTASS. Tous droits réservés.</span>
+                    <span style="opacity: 0.5" data-i18n="version">Version 1.0.0</span>
+                </div>
+            </div>
+        </footer>
+
+        <!-- MODAL : INSCRIPTION / ADHÉSION -->
+        <div class="modal-overlay" id="inscriptionModal">
+            <div class="modal modal-lg" role="dialog" aria-modal="true">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="inscriptionModalTitle">
+                        Inscription
+                    </h3>
+                    <button
+                        class="modal-close"
+                        onclick="closeModal('inscriptionModal')"
+                        aria-label="Fermer"
+                    >
+                        ✕
+                    </button>
+                </div>
+                <div class="modal-body" id="inscriptionModalBody">
+                    <!-- STEP 0 -->
+                    <div class="wizard-step-panel active" id="step0">
+                        <p class="step-sublabel" data-i18n="choixType">
+                            Quel est votre profil ?
+                        </p>
+                        <div class="type-selector">
+                            <div
+                                class="type-card"
+                                id="tcPersonne"
+                                onclick="choosePath('A')"
+                            >
+                                <div class="tc-icon">🧑</div>
+                                <div class="tc-title" data-i18n="personne">
+                                    Personne physique
+                                </div>
+                                <div class="tc-desc">
+                                    Je souhaite adhérer à une organisation
+                                    existante
+                                </div>
+                            </div>
+                            <div
+                                class="type-card"
+                                id="tcRepresentant"
+                                onclick="choosePath('B')"
+                            >
+                                <div class="tc-icon">🏢</div>
+                                <div class="tc-title" data-i18n="representant">
+                                    Représentant d'organisation
+                                </div>
+                                <div class="tc-desc">
+                                    Je souhaite créer et enregistrer mon
+                                    organisation
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PATH A -->
+                    <div class="wizard-step-panel" id="stepA1">
+                        <p class="step-sublabel" data-i18n="stepA1Label">
+                            Étape 1 / 6 — Pays, type et organisation à rejoindre
+                        </p>
+
+                        <!-- 1. Pays -->
+                        <div class="form-group">
+                            <label class="form-label"
+                                data-i18n="paysLabel"
+                                >Pays <span class="required">*</span></label
+                            >
+                            <select
+                                class="form-control"
+                                id="a1Country"
+                                onchange="onA1CountryChange()"
+                            >
+                                <option value="" data-i18n="selectPays">
+                                    — Sélectionner un pays —
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- 2. Type d'organisation -->
+                        <div id="a1TypeGroup">
+                            <label
+                                class="form-label"
+                                style="margin-bottom: 10px; display: block"
+                                data-i18n="typeOrgLabel"
+                                >Type d'organisation
+                                <span class="required">*</span></label
+                            >
+                            <div class="a1-type-grid">
+                                <div
+                                    class="a1-type-card"
+                                    id="a1tAssociation"
+                                    onclick="selectA1OrgType('association')"
+                                >
+                                    <span class="a1t-icon">🤝</span>
+                                    <span class="a1t-label" data-i18n="association">Association</span>
+                                </div>
+                                <div
+                                    class="a1-type-card"
+                                    id="a1tMutuelle"
+                                    onclick="selectA1OrgType('mutuelle')"
+                                >
+                                    <span class="a1t-icon">🛡️</span>
+                                    <span class="a1t-label" data-i18n="mutuelle">Mutuelle</span>
+                                </div>
+                                <div
+                                    class="a1-type-card"
+                                    id="a1tOng"
+                                    onclick="selectA1OrgType('ong')"
+                                >
+                                    <span class="a1t-icon">🌍</span>
+                                    <span class="a1t-label" data-i18n="ong">ONG</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Organisation -->
+                        <div
+                            class="form-group"
+                            id="a1OrgGroup"
+                            style="display: none"
+                        >
+                            <label class="form-label"
+                                data-i18n="orgRejoindreLabel"
+                                >Organisation à rejoindre
+                                <span class="required">*</span></label
+                            >
+                            <select
+                                class="form-control"
+                                id="a1Org"
+                                onchange="onA1OrgChange()"
+                            >
+                                <option value="" data-i18n="selectOrg">
+                                    — Sélectionner une organisation —
+                                </option>
+                            </select>
+                            <div class="form-hint" id="a1OrgHint"></div>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepA2">
+                        <p class="step-sublabel">
+                            Étape 2 / 6 — Informations personnelles
+                        </p>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Nom <span class="required">*</span></label
+                                >
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="a2Nom"
+                                    placeholder="Nom de famille"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Prénoms
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="a2Prenoms"
+                                    placeholder="Votre(s) prénom(s)"
+                                />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Sexe <span class="required">*</span></label
+                                >
+                                <select class="form-control" id="a2Sexe">
+                                    <option value="">— Sélectionner —</option>
+                                    <option value="M">Masculin</option>
+                                    <option value="F">Féminin</option>
+                                    <option value="A">Autre</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Date de naissance
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    id="a2BirthDate"
+                                    onchange="checkAge()"
+                                />
+                            </div>
+                        </div>
+                        <div class="age-warning" id="ageWarning">
+                            ⚠️
+                            <strong>Vous devez avoir au moins 18 ans</strong>
+                            pour adhérer à une organisation.
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Situation matrimoniale
+                                <span class="required">*</span></label
+                            >
+                            <select class="form-control" id="a2SitMat">
+                                <option value="">— Sélectionner —</option>
+                                <option>Célibataire</option>
+                                <option>Marié(e)</option>
+                                <option>Divorcé(e)</option>
+                                <option>Veuf / Veuve</option>
+                                <option>Union libre</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepA3">
+                        <p class="step-sublabel">Étape 3 / 6 — Coordonnées</p>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Nationalité
+                                <span class="required">*</span></label
+                            >
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="a3Nationalite"
+                                placeholder="Ex. : Ivoirienne, Malienne…"
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Adresse postale complète
+                                <span class="required">*</span></label
+                            >
+                            <textarea
+                                class="form-control"
+                                id="a3Adresse"
+                                rows="3"
+                                placeholder="Numéro, rue, quartier, ville, code postal…"
+                            ></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Téléphone
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="tel"
+                                    class="form-control"
+                                    id="a3Tel"
+                                    placeholder="+225 07 00 00 00 00"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Email
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="a3Email"
+                                    placeholder="vous@exemple.com"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepA4">
+                        <p class="step-sublabel">
+                            Étape 4 / 6 — Pièce d'identité
+                        </p>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Type de pièce
+                                <span class="required">*</span></label
+                            >
+                            <div
+                                style="
+                                    display: flex;
+                                    gap: 16px;
+                                    margin-top: 6px;
+                                "
+                            >
+                                <label
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 6px;
+                                        cursor: pointer;
+                                    "
+                                >
+                                    <input
+                                        type="radio"
+                                        name="pieceType"
+                                        value="CNI"
+                                        checked
+                                    />
+                                    CNI
+                                </label>
+                                <label
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 6px;
+                                        cursor: pointer;
+                                    "
+                                >
+                                    <input
+                                        type="radio"
+                                        name="pieceType"
+                                        value="PASSEPORT"
+                                    />
+                                    Passeport
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Numéro de la pièce
+                                <span class="required">*</span></label
+                            >
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="a4NumPiece"
+                                placeholder="Ex. : CI0000123456"
+                            />
+                        </div>
+                        <label class="form-label"
+                            >Scan / Photo <span class="required">*</span></label
+                        >
+                        <div class="doc-row" id="docPiece">
+                            <input
+                                type="file"
+                                id="filePiece"
+                                accept="image/*,.pdf"
+                                onchange="
+                                    markUploaded(
+                                        'docPiece',
+                                        'filePiece',
+                                        'fileNamePiece',
+                                    )
+                                "
+                            />
+                            <span class="dr-icon">🪪</span>
+                            <div class="dr-info">
+                                <div class="dr-name">
+                                    Pièce d'identité (CNI ou Passeport)
+                                </div>
+                                <div class="dr-status" id="fileNamePiece">
+                                    Cliquez pour sélectionner
+                                </div>
+                            </div>
+                            <span class="dr-req">Obligatoire</span>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepA5">
+                        <p class="step-sublabel" id="a5SubLabel">
+                            Étape 5 / 6 — Informations spécifiques
+                        </p>
+                        <div id="specificFieldsContainer">
+                            <p style="color: #aaa; font-size: 13px">
+                                Chargement…
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepA6">
+                        <p class="step-sublabel">
+                            Étape 6 / 6 — Signature &amp; Pack tarifaire
+                        </p>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Acceptation des statuts
+                                <span class="required">*</span></label
+                            >
+                            <label
+                                style="
+                                    display: flex;
+                                    align-items: flex-start;
+                                    gap: 10px;
+                                    cursor: pointer;
+                                    margin-top: 6px;
+                                "
+                            >
+                                <input
+                                    type="checkbox"
+                                    id="a6Statuts"
+                                    style="
+                                        margin-top: 3px;
+                                        width: 16px;
+                                        height: 16px;
+                                    "
+                                />
+                                <span style="font-size: 13px; color: #555"
+                                    >J'ai lu et j'accepte les
+                                    <strong>statuts</strong> et le
+                                    <strong>règlement intérieur</strong> de
+                                    l'organisation.</span
+                                >
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Signature
+                                <span class="required">*</span></label
+                            >
+                            <div
+                                class="signature-zone"
+                                id="signatureZone"
+                                onclick="toggleSignature()"
+                            >
+                                ✍️ Cliquez ici pour apposer votre signature
+                                électronique
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Pack tarifaire
+                                <span class="required">*</span></label
+                            >
+                            <div class="pack-grid">
+                                <div
+                                    class="pack-card"
+                                    id="packMensuel"
+                                    onclick="selectPack('mensuel')"
+                                >
+                                    <div class="pk-duration">Mensuel</div>
+                                    <div class="pk-price" id="priceMensuel">
+                                        5 000
+                                    </div>
+                                    <div class="pk-unit" id="unitMensuel">
+                                        FCFA / mois
+                                    </div>
+                                </div>
+                                <div
+                                    class="pack-card popular"
+                                    id="packTrimestriel"
+                                    onclick="selectPack('trimestriel')"
+                                >
+                                    <div class="pk-duration">Trimestriel</div>
+                                    <div class="pk-price" id="priceTrimestriel">
+                                        13 500
+                                    </div>
+                                    <div class="pk-unit" id="unitTrimestriel">
+                                        FCFA / trimestre
+                                    </div>
+                                </div>
+                                <div
+                                    class="pack-card"
+                                    id="packAnnuel"
+                                    onclick="selectPack('annuel')"
+                                >
+                                    <div class="pk-duration">Annuel</div>
+                                    <div class="pk-price" id="priceAnnuel">
+                                        50 000
+                                    </div>
+                                    <div class="pk-unit" id="unitAnnuel">
+                                        FCFA / an
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepA7">
+                        <div class="success-state">
+                            <div class="ss-icon">✅</div>
+                            <div class="ss-title">
+                                Demande envoyée avec succès !
+                            </div>
+                            <div class="ss-desc">
+                                Votre demande d'adhésion a été soumise.<br />
+                                Vous recevrez un e-mail à
+                                <strong id="confirmEmail">—</strong> contenant
+                                vos
+                                <strong>identifiants de connexion</strong> dès
+                                validation par l'organisation.<br /><br />
+                                <em
+                                    >Pensez à modifier votre mot de passe dès
+                                    votre première connexion.</em
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PATH B -->
+                    <div class="wizard-step-panel" id="stepB1">
+                        <p class="step-sublabel">
+                            Étape 1 / 4 — Type d'organisation
+                        </p>
+                        <div class="org-main-grid">
+                            <div
+                                class="ot-card"
+                                id="btAssociation"
+                                onclick="selectOrgMainType('association')"
+                            >
+                                <div class="ot-icon">🤝</div>
+                                <div class="ot-title">Association</div>
+                            </div>
+                            <div
+                                class="ot-card"
+                                id="btMutuelle"
+                                onclick="selectOrgMainType('mutuelle')"
+                            >
+                                <div class="ot-icon">🛡️</div>
+                                <div class="ot-title">Mutuelle</div>
+                            </div>
+                            <div
+                                class="ot-card"
+                                id="btOng"
+                                onclick="selectOrgMainType('ong')"
+                            >
+                                <div class="ot-icon">🌍</div>
+                                <div class="ot-title">ONG</div>
+                            </div>
+                        </div>
+                        <div id="subtypeContainer" style="display: none">
+                            <label class="form-label"
+                                >Sous-type
+                                <span class="required">*</span></label
+                            >
+                            <div class="subtype-grid" id="subtypeGrid"></div>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepB2">
+                        <p class="step-sublabel">
+                            Étape 2 / 4 — Informations de l'organisation
+                        </p>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Nom exact
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="b2Nom"
+                                    placeholder="Nom complet"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Sigle / Acronyme</label
+                                >
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="b2Sigle"
+                                    placeholder="Ex. : AFEM"
+                                />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Objet social / Objectifs
+                                <span class="required">*</span></label
+                            >
+                            <textarea
+                                class="form-control"
+                                id="b2Objet"
+                                rows="3"
+                                placeholder="Décrivez précisément les objectifs…"
+                            ></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Adresse du siège social
+                                <span class="required">*</span></label
+                            >
+                            <textarea
+                                class="form-control"
+                                id="b2Adresse"
+                                rows="2"
+                                placeholder="Numéro, rue, quartier, ville…"
+                            ></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Pays du siège
+                                    <span class="required">*</span></label
+                                >
+                                <select class="form-control" id="b2Pays">
+                                    <option value="">— Sélectionner —</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Localité / Ville
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="b2Localite"
+                                    placeholder="Ex. : Abidjan, Cocody"
+                                />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Logo</label>
+                            <div class="doc-row" id="docLogo">
+                                <input
+                                    type="file"
+                                    id="fileLogo"
+                                    accept="image/*"
+                                    onchange="
+                                        markUploaded(
+                                            'docLogo',
+                                            'fileLogo',
+                                            'fileLogoName',
+                                        )
+                                    "
+                                />
+                                <span class="dr-icon">🖼️</span>
+                                <div class="dr-info">
+                                    <div class="dr-name">
+                                        Logo (PNG, JPG, SVG)
+                                    </div>
+                                    <div class="dr-status" id="fileLogoName">
+                                        Cliquez pour sélectionner
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepB3">
+                        <p class="step-sublabel">
+                            Étape 3 / 4 — Documents officiels
+                        </p>
+                        <p
+                            style="
+                                font-size: 13px;
+                                color: #888;
+                                margin-bottom: 14px;
+                            "
+                        >
+                            Tous les documents marqués * sont obligatoires.
+                        </p>
+                        <div class="doc-row" id="docStatuts">
+                            <input
+                                type="file"
+                                id="fileStatuts"
+                                accept=".pdf,.doc,.docx"
+                                onchange="
+                                    markUploaded(
+                                        'docStatuts',
+                                        'fileStatuts',
+                                        'fileStatutsName',
+                                    )
+                                "
+                            />
+                            <span class="dr-icon">📄</span>
+                            <div class="dr-info">
+                                <div class="dr-name">
+                                    Statuts de l'organisation
+                                </div>
+                                <div class="dr-status" id="fileStatutsName">
+                                    Cliquez pour sélectionner (PDF, DOC)
+                                </div>
+                            </div>
+                            <span class="dr-req">Obligatoire</span>
+                        </div>
+                        <div class="doc-row" id="docRI">
+                            <input
+                                type="file"
+                                id="fileRI"
+                                accept=".pdf,.doc,.docx"
+                                onchange="
+                                    markUploaded(
+                                        'docRI',
+                                        'fileRI',
+                                        'fileRIName',
+                                    )
+                                "
+                            />
+                            <span class="dr-icon">📋</span>
+                            <div class="dr-info">
+                                <div class="dr-name">Règlement Intérieur</div>
+                                <div class="dr-status" id="fileRIName">
+                                    Cliquez pour sélectionner (PDF, DOC)
+                                </div>
+                            </div>
+                            <span class="dr-req">Obligatoire</span>
+                        </div>
+                        <div class="doc-row" id="docMinistre">
+                            <input
+                                type="file"
+                                id="fileMinistre"
+                                accept=".pdf,.doc,.docx"
+                                onchange="
+                                    markUploaded(
+                                        'docMinistre',
+                                        'fileMinistre',
+                                        'fileMinNom',
+                                    )
+                                "
+                            />
+                            <span class="dr-icon">📝</span>
+                            <div class="dr-info">
+                                <div class="dr-name">
+                                    Demande formelle au
+                                    <span id="b3TutelleLabel"
+                                        >Ministère de tutelle</span
+                                    >
+                                </div>
+                                <div class="dr-status" id="fileMinNom">
+                                    Cliquez pour sélectionner (PDF, DOC)
+                                </div>
+                            </div>
+                            <span class="dr-req">Obligatoire</span>
+                        </div>
+                        <div class="doc-row" id="docIDRep">
+                            <input
+                                type="file"
+                                id="fileIDRep"
+                                accept="image/*,.pdf"
+                                onchange="
+                                    markUploaded(
+                                        'docIDRep',
+                                        'fileIDRep',
+                                        'fileIDRepName',
+                                    )
+                                "
+                            />
+                            <span class="dr-icon">🪪</span>
+                            <div class="dr-info">
+                                <div class="dr-name">
+                                    Pièce d'identité du représentant (CNI ou
+                                    Passeport)
+                                </div>
+                                <div class="dr-status" id="fileIDRepName">
+                                    Cliquez pour sélectionner
+                                </div>
+                            </div>
+                            <span class="dr-req">Obligatoire</span>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepB4">
+                        <p class="step-sublabel">
+                            Étape 4 / 4 — Représentant légal
+                        </p>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Nom <span class="required">*</span></label
+                                >
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="b4Nom"
+                                    placeholder="Nom de famille"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Prénom
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="b4Prenom"
+                                    placeholder="Prénom"
+                                />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"
+                                >Titre / Fonction
+                                <span class="required">*</span></label
+                            >
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="b4Titre"
+                                placeholder="Ex. : Président, Directeur Exécutif…"
+                            />
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Email
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="b4Email"
+                                    placeholder="email@exemple.com"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >Téléphone
+                                    <span class="required">*</span></label
+                                >
+                                <input
+                                    type="tel"
+                                    class="form-control"
+                                    id="b4Tel"
+                                    placeholder="+225 07 00 00 00 00"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step-panel" id="stepB5">
+                        <div class="success-state">
+                            <div class="ss-icon">🏛️</div>
+                            <div class="ss-title">
+                                Organisation soumise avec succès !
+                            </div>
+                            <div class="ss-desc">
+                                Votre dossier a été transmis.<br />
+                                Notre équipe vous contactera à
+                                <strong id="confirmOrgEmail">—</strong> sous
+                                <strong>48h ouvrables</strong>.<br /><br />
+                                <em
+                                    >La structure de tutelle compétente sera
+                                    notifiée pour l'agrément officiel.</em
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /modal-body -->
+                <div class="modal-footer">
+                    <button
+                        class="btn btn-secondary"
+                        id="btnPrev"
+                        onclick="wizardPrev()"
+                        style="display: none"
+                    >
+                        ← Précédent
+                    </button>
+                    <div style="flex: 1"></div>
+                    <button
+                        class="btn btn-primary"
+                        id="btnNext"
+                        onclick="wizardNext()"
+                        style="display: none"
+                    >
+                        Suivant →
+                    </button>
+                    <button
+                        class="btn btn-success"
+                        id="btnSubmit"
+                        onclick="wizardSubmit()"
+                        style="display: none"
+                    >
+                        ✅ Soumettre
+                    </button>
+                    <button
+                        class="btn btn-secondary"
+                        id="btnClose"
+                        onclick="closeModal('inscriptionModal')"
+                        style="display: none"
+                    >
+                        Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL : DON -->
+        <div class="modal-overlay" id="donModal">
+            <div class="modal" role="dialog" aria-modal="true">
+                <div class="modal-header">
+                    <h3 class="modal-title">💚 Faire un don</h3>
+                    <button
+                        class="modal-close"
+                        onclick="closeModal('donModal')"
+                        aria-label="Fermer"
+                    >
+                        ✕
+                    </button>
+                </div>
+                <div class="modal-body" id="donModalBody">
+                    <p
+                        style="
+                            font-size: 14px;
+                            color: #555;
+                            margin-bottom: 16px;
+                        "
+                    >
+                        Soutenez les organisations d'entraide africaines.
+                    </p>
+                    <div class="form-group">
+                        <label class="form-label">Montant du don</label>
+                        <div class="amount-grid">
+                            <button
+                                class="amount-btn"
+                                onclick="selectAmount(5000, this)"
+                            >
+                                5 000 FCFA
+                            </button>
+                            <button
+                                class="amount-btn"
+                                onclick="selectAmount(10000, this)"
+                            >
+                                10 000 FCFA
+                            </button>
+                            <button
+                                class="amount-btn"
+                                onclick="selectAmount(25000, this)"
+                            >
+                                25 000 FCFA
+                            </button>
+                            <button
+                                class="amount-btn"
+                                onclick="selectAmount(50000, this)"
+                            >
+                                50 000 FCFA
+                            </button>
+                        </div>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="donAmount"
+                            placeholder="Montant personnalisé…"
+                            min="1000"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Votre nom</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="donNom"
+                            placeholder="Prénom et Nom"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="donEmail"
+                            placeholder="Pour le reçu de don"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message (optionnel)</label>
+                        <textarea
+                            class="form-control"
+                            id="donMessage"
+                            rows="2"
+                            placeholder="Un message pour les bénéficiaires…"
+                        ></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer" id="donModalFooter">
+                    <button
+                        class="btn btn-secondary"
+                        onclick="closeModal('donModal')"
+                    >
+                        Annuler
+                    </button>
+                    <button class="btn btn-success" onclick="submitDon()">
+                        💚 Confirmer le don
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCRIPTS -->
+        <script src="assets/js/api.js"></script>
+        <script src="assets/js/utils.js"></script>
+        <script>
+            "use strict";
+            /* =====================================================================
+   DONNÉES
+===================================================================== */
+            const COUNTRIES = {
+                mali: {
+                    name: "Mali",
+                    flag: "🇲🇱",
+                    display: "MLI",
+                    lang: "fr",
+                    devise: "Un peuple, Un but, Une foi",
+                    monnaie: "Franc CFA (XOF)",
+                    langue: "Français",
+                    longitude: "-3.9962",
+                    latitude: "17.5707",
+                    armoirie: "🦅",
+                    navGradient:
+                        "linear-gradient(90deg,#14B53A 0%,#FCD116 50%,#CE1126 100%)",
+                    bannerGradient:
+                        "linear-gradient(135deg,#14B53A 0%,#FCD116 60%,#CE1126 100%)",
+                    colors: { primary: "#14B53A" },
+                    tutelle:
+                        "Ministère de l'Administration Territoriale et de la Décentralisation",
+                    tutelleSigle: "MATD",
+                    isNGN: false,
+                },
+                burkina: {
+                    name: "Burkina Faso",
+                    flag: "🇧🇫",
+                    display: "BFA",
+                    lang: "fr",
+                    devise: "Unité, Progrès, Justice",
+                    monnaie: "Franc CFA (XOF)",
+                    langue: "Français",
+                    longitude: "-2.3273",
+                    latitude: "12.3641",
+                    armoirie: "⭐",
+                    navGradient:
+                        "linear-gradient(90deg,#EF2B2D 0%,#cc2200 50%,#009A44 100%)",
+                    bannerGradient:
+                        "linear-gradient(135deg,#EF2B2D 0%,#cc3300 50%,#009A44 100%)",
+                    colors: { primary: "#EF2B2D" },
+                    tutelle:
+                        "Ministère de l'Administration Territoriale, de la Décentralisation et de la Cohésion Sociale",
+                    tutelleSigle: "MATDCS",
+                    isNGN: false,
+                },
+                benin: {
+                    name: "Bénin",
+                    flag: "🇧🇯",
+                    display: "BEN",
+                    lang: "fr",
+                    devise: "Fraternité, Justice, Travail",
+                    monnaie: "Franc CFA (XOF)",
+                    langue: "Français",
+                    longitude: "2.3158",
+                    latitude: "9.3077",
+                    armoirie: "🛡️",
+                    navGradient:
+                        "linear-gradient(90deg,#008751 0%,#FCD116 50%,#E8112D 100%)",
+                    bannerGradient:
+                        "linear-gradient(135deg,#008751 0%,#FCD116 60%,#E8112D 100%)",
+                    colors: { primary: "#008751" },
+                    tutelle:
+                        "Ministère de l'Intérieur et de la Sécurité Publique",
+                    tutelleSigle: "MISP",
+                    isNGN: false,
+                },
+                civ: {
+                    name: "Côte d'Ivoire",
+                    flag: "🇨🇮",
+                    display: "CIV",
+                    lang: "fr",
+                    devise: "Union, Discipline, Travail",
+                    monnaie: "Franc CFA (XOF)",
+                    langue: "Français",
+                    longitude: "-5.5471",
+                    latitude: "7.5400",
+                    armoirie: "🐘",
+                    navGradient:
+                        "linear-gradient(90deg,#F77F00 0%,#e8a000 50%,#009A44 100%)",
+                    bannerGradient:
+                        "linear-gradient(135deg,#F77F00 0%,#ffd000 50%,#009A44 100%)",
+                    colors: { primary: "#F77F00" },
+                    tutelle: "Ministère de l'Intérieur et de la Sécurité",
+                    tutelleSigle: "MIS",
+                    isNGN: false,
+                },
+                nigeria: {
+                    name: "Nigeria",
+                    flag: "🇳🇬",
+                    display: "NGA",
+                    lang: "en",
+                    devise: "Unity and Faith, Peace and Progress",
+                    monnaie: "Naira (NGN)",
+                    langue: "English",
+                    longitude: "8.6753",
+                    latitude: "9.0820",
+                    armoirie: "🦅",
+                    navGradient:
+                        "linear-gradient(90deg,#008751 0%,#006644 50%,#008751 100%)",
+                    bannerGradient:
+                        "linear-gradient(135deg,#008751 0%,#00aa66 50%,#006633 100%)",
+                    colors: { primary: "#008751" },
+                    tutelle: "Corporate Affairs Commission",
+                    tutelleSigle: "CAC",
+                    isNGN: true,
+                },
+                madagascar: {
+                    name: "Madagascar",
+                    flag: "🇲🇬",
+                    display: "MDG",
+                    lang: "fr",
+                    devise: "Tanindrazana, Fahafahana, Fandrosoana",
+                    monnaie: "Ariary (MGA)",
+                    langue: "Français / Malagasy",
+                    longitude: "46.8691",
+                    latitude: "-18.7669",
+                    armoirie: "🌿",
+                    navGradient:
+                        "linear-gradient(90deg,#FC3D32 0%,#cc2200 50%,#007E3A 100%)",
+                    bannerGradient:
+                        "linear-gradient(135deg,#FC3D32 0%,#ff6644 50%,#007E3A 100%)",
+                    colors: { primary: "#FC3D32" },
+                    tutelle:
+                        "Ministère de l'Intérieur et de la Décentralisation",
+                    tutelleSigle: "MID",
+                    isNGN: false,
+                },
+            };
+
+            const SAMPLE_ORGS = {
+                mali: [
+                    {
+                        id: 1,
+                        name: "Association des Femmes du Mali",
+                        type: "association",
+                        subtype: "solidarity",
+                    },
+                    {
+                        id: 2,
+                        name: "Mutuelle de Santé Bamako",
+                        type: "mutuelle",
+                        subtype: "sante",
+                    },
+                    {
+                        id: 3,
+                        name: "ONG Aide Humanitaire Mali",
+                        type: "ong",
+                        subtype: "humanitarian",
+                    },
+                    {
+                        id: 4,
+                        name: "Association Sportive de Bamako",
+                        type: "association",
+                        subtype: "sport",
+                    },
+                ],
+                burkina: [
+                    {
+                        id: 5,
+                        name: "Mutuelle des Travailleurs BF",
+                        type: "mutuelle",
+                        subtype: "enterprise",
+                    },
+                    {
+                        id: 6,
+                        name: "Association Culturelle Ouaga",
+                        type: "association",
+                        subtype: "culture",
+                    },
+                    {
+                        id: 7,
+                        name: "ONG Développement Rural BF",
+                        type: "ong",
+                        subtype: "development",
+                    },
+                ],
+                benin: [
+                    {
+                        id: 8,
+                        name: "Association des Jeunes de Cotonou",
+                        type: "association",
+                        subtype: "youth",
+                    },
+                    {
+                        id: 9,
+                        name: "Mutuelle Professionnelle Bénin",
+                        type: "mutuelle",
+                        subtype: "professional_mut",
+                    },
+                    {
+                        id: 10,
+                        name: "ONG Santé pour Tous",
+                        type: "ong",
+                        subtype: "health_ong",
+                    },
+                ],
+                civ: [
+                    {
+                        id: 11,
+                        name: "Mutuelle des Fonctionnaires CI",
+                        type: "mutuelle",
+                        subtype: "enterprise",
+                    },
+                    {
+                        id: 12,
+                        name: "Association Communautaire Abidjan",
+                        type: "association",
+                        subtype: "community",
+                    },
+                    {
+                        id: 13,
+                        name: "ONG Éducation Côte d'Ivoire",
+                        type: "ong",
+                        subtype: "education",
+                    },
+                    {
+                        id: 14,
+                        name: "Syndicat des Enseignants CI",
+                        type: "association",
+                        subtype: "professional",
+                    },
+                ],
+                nigeria: [
+                    {
+                        id: 15,
+                        name: "Lagos Community Association",
+                        type: "association",
+                        subtype: "community",
+                    },
+                    {
+                        id: 16,
+                        name: "Nigeria Health Cooperative",
+                        type: "mutuelle",
+                        subtype: "sante",
+                    },
+                    {
+                        id: 17,
+                        name: "NGO Human Rights Nigeria",
+                        type: "ong",
+                        subtype: "rights",
+                    },
+                ],
+                madagascar: [
+                    {
+                        id: 18,
+                        name: "Association Paysans Madagascar",
+                        type: "association",
+                        subtype: "community",
+                    },
+                    {
+                        id: 19,
+                        name: "Mutuelle Solidarité Tana",
+                        type: "mutuelle",
+                        subtype: "solidarity_mut",
+                    },
+                    {
+                        id: 20,
+                        name: "ONG Environnement Mada",
+                        type: "ong",
+                        subtype: "development",
+                    },
+                ],
+            };
+
+            const ORG_QUESTIONS = {
+                solidarity: [
+                    {
+                        id: "dom_interv",
+                        label: "Domaine d'intervention",
+                        type: "select",
+                        options: [
+                            "Aide alimentaire",
+                            "Aide médicale",
+                            "Secours d'urgence",
+                            "Réhabilitation",
+                            "Autre",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "exp_hum",
+                        label: "Années d'expérience humanitaire",
+                        type: "number",
+                        required: false,
+                    },
+                ],
+                sport: [
+                    {
+                        id: "sport_prat",
+                        label: "Sport pratiqué",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "niv_sport",
+                        label: "Niveau",
+                        type: "select",
+                        options: [
+                            "Débutant",
+                            "Intermédiaire",
+                            "Avancé",
+                            "Semi-pro",
+                            "Professionnel",
+                        ],
+                        required: true,
+                    },
+                ],
+                culture: [
+                    {
+                        id: "act_cult",
+                        label: "Activité culturelle principale",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "niv_art",
+                        label: "Niveau d'expertise artistique",
+                        type: "select",
+                        options: [
+                            "Débutant",
+                            "Intermédiaire",
+                            "Confirmé",
+                            "Expert",
+                        ],
+                        required: true,
+                    },
+                ],
+                professional: [
+                    {
+                        id: "profession",
+                        label: "Profession",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "employeur",
+                        label: "Employeur actuel",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "anciennete",
+                        label: "Ancienneté (années)",
+                        type: "number",
+                        required: true,
+                    },
+                ],
+                youth: [
+                    {
+                        id: "etablissement",
+                        label: "Établissement scolaire/universitaire",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "niv_etudes",
+                        label: "Niveau d'études",
+                        type: "select",
+                        options: [
+                            "Primaire",
+                            "Secondaire",
+                            "Lycée",
+                            "Licence",
+                            "Master",
+                            "Doctorat",
+                            "Autre",
+                        ],
+                        required: true,
+                    },
+                ],
+                community: [
+                    {
+                        id: "localite_q",
+                        label: "Quartier / Village",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "contribution",
+                        label: "Compétences à apporter",
+                        type: "textarea",
+                        required: false,
+                    },
+                ],
+                enterprise: [
+                    {
+                        id: "entreprise",
+                        label: "Entreprise / Branche",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "num_employe",
+                        label: "Numéro d'employé",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "poste",
+                        label: "Poste occupé",
+                        type: "text",
+                        required: true,
+                    },
+                ],
+                professional_mut: [
+                    {
+                        id: "corps_pro",
+                        label: "Corps / Profession",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        id: "matricule",
+                        label: "Matricule professionnel",
+                        type: "text",
+                        required: true,
+                    },
+                ],
+                geographic: [
+                    {
+                        id: "zone_geo",
+                        label: "Zone géographique de résidence",
+                        type: "text",
+                        required: true,
+                    },
+                ],
+                interpro: [
+                    {
+                        id: "secteur",
+                        label: "Secteur d'activité",
+                        type: "select",
+                        options: [
+                            "Agriculture",
+                            "Commerce",
+                            "Industrie",
+                            "Services",
+                            "BTP",
+                            "Santé",
+                            "Éducation",
+                            "Technologie",
+                            "Autre",
+                        ],
+                        required: true,
+                    },
+                ],
+                sante: [
+                    {
+                        id: "groupe_sang",
+                        label: "Groupe sanguin",
+                        type: "select",
+                        options: [
+                            "A+",
+                            "A-",
+                            "B+",
+                            "B-",
+                            "AB+",
+                            "AB-",
+                            "O+",
+                            "O-",
+                            "Inconnu",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "pers_charge",
+                        label: "Personnes à charge",
+                        type: "number",
+                        required: true,
+                    },
+                    {
+                        id: "antecedents",
+                        label: "Antécédents médicaux (optionnel)",
+                        type: "textarea",
+                        required: false,
+                    },
+                ],
+                solidarity_mut: [
+                    {
+                        id: "revenus",
+                        label: "Revenus mensuels estimés",
+                        type: "select",
+                        options: [
+                            "< 100 000 FCFA",
+                            "100 000–300 000",
+                            "300 000–500 000",
+                            "> 500 000",
+                            "Non communiqué",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "type_prev",
+                        label: "Type de prévoyance souhaitée",
+                        type: "select",
+                        options: [
+                            "Retraite",
+                            "Invalidité",
+                            "Décès",
+                            "Épargne",
+                            "Tous risques",
+                        ],
+                        required: true,
+                    },
+                ],
+                assurance: [
+                    {
+                        id: "type_bien",
+                        label: "Type de bien à assurer",
+                        type: "select",
+                        options: [
+                            "Véhicule",
+                            "Habitation",
+                            "Équipement professionnel",
+                            "Santé",
+                            "Vie",
+                            "Autre",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "valeur_bien",
+                        label: "Valeur estimée",
+                        type: "number",
+                        required: true,
+                    },
+                ],
+                humanitarian: [
+                    {
+                        id: "exp_hum2",
+                        label: "Domaine d'expertise humanitaire",
+                        type: "select",
+                        options: [
+                            "Médical",
+                            "Logistique",
+                            "Communication",
+                            "Psychosocial",
+                            "Eau/Assainissement",
+                            "Nutrition",
+                            "Autre",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "dispo",
+                        label: "Disponible pour missions terrain ?",
+                        type: "select",
+                        options: [
+                            "Oui, immédiatement",
+                            "Oui, dans 3 mois",
+                            "Non pour l'instant",
+                        ],
+                        required: true,
+                    },
+                ],
+                development: [
+                    {
+                        id: "sect_dev",
+                        label: "Secteur de développement",
+                        type: "select",
+                        options: [
+                            "Agriculture",
+                            "Eau/Assainissement",
+                            "Énergie",
+                            "Gouvernance",
+                            "Genre",
+                            "Économie locale",
+                            "Autre",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "region_sou",
+                        label: "Région d'intervention (optionnel)",
+                        type: "text",
+                        required: false,
+                    },
+                ],
+                advocacy: [
+                    {
+                        id: "droits_prio",
+                        label: "Droits à défendre en priorité",
+                        type: "select",
+                        options: [
+                            "Droit des femmes",
+                            "Droit des enfants",
+                            "Liberté de presse",
+                            "Droits des travailleurs",
+                            "Droit à la santé",
+                            "Droits des réfugiés",
+                        ],
+                        required: true,
+                    },
+                ],
+                health_ong: [
+                    {
+                        id: "qualif_med",
+                        label: "Qualification médicale",
+                        type: "select",
+                        options: [
+                            "Médecin",
+                            "Infirmier(e)",
+                            "Sage-femme",
+                            "Pharmacien(ne)",
+                            "Technicien de santé",
+                            "Non médical",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "specialite",
+                        label: "Spécialité (optionnel)",
+                        type: "text",
+                        required: false,
+                    },
+                ],
+                education: [
+                    {
+                        id: "niv_ens",
+                        label: "Niveau d'enseignement ciblé",
+                        type: "select",
+                        options: [
+                            "Maternelle",
+                            "Primaire",
+                            "Secondaire",
+                            "Supérieur",
+                            "Formation pro",
+                            "Alphabétisation",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "age_cible",
+                        label: "Tranche d'âge cible",
+                        type: "select",
+                        options: [
+                            "0–5 ans",
+                            "6–12 ans",
+                            "13–17 ans",
+                            "18–25 ans",
+                            "26–40 ans",
+                            "40+ ans",
+                        ],
+                        required: true,
+                    },
+                ],
+                rights: [
+                    {
+                        id: "form_jur",
+                        label: "Formation juridique",
+                        type: "select",
+                        options: [
+                            "Juriste",
+                            "Avocat",
+                            "Magistrat",
+                            "Acteur associatif",
+                            "Étudiant en droit",
+                            "Autre",
+                        ],
+                        required: true,
+                    },
+                    {
+                        id: "dom_droits",
+                        label: "Domaine des droits humains",
+                        type: "select",
+                        options: [
+                            "Justice pénale",
+                            "Justice sociale",
+                            "Justice environnementale",
+                            "Justice économique",
+                            "Autre",
+                        ],
+                        required: true,
+                    },
+                ],
+            };
+
+            const ORG_SUBTYPES = {
+                association: [
+                    {
+                        key: "solidarity",
+                        label: "Solidarité et humanitaire",
+                        icon: "❤️",
+                    },
+                    { key: "sport", label: "Sportive", icon: "⚽" },
+                    {
+                        key: "culture",
+                        label: "Culturelle et de loisirs",
+                        icon: "🎭",
+                    },
+                    {
+                        key: "professional",
+                        label: "Professionnelle / Syndicat",
+                        icon: "💼",
+                    },
+                    {
+                        key: "youth",
+                        label: "Scolaire et de jeunesse",
+                        icon: "🎓",
+                    },
+                    {
+                        key: "community",
+                        label: "Communautaire / Développement local",
+                        icon: "🏘️",
+                    },
+                ],
+                mutuelle: [
+                    {
+                        key: "enterprise",
+                        label: "Entreprise ou de branche",
+                        icon: "🏭",
+                    },
+                    {
+                        key: "professional_mut",
+                        label: "Corporatiste / Professionnelle",
+                        icon: "👷",
+                    },
+                    {
+                        key: "geographic",
+                        label: "Géographique / Développement",
+                        icon: "🗺️",
+                    },
+                    {
+                        key: "interpro",
+                        label: "Interprofessionnelle",
+                        icon: "🤝",
+                    },
+                    { key: "sante", label: "De santé", icon: "🏥" },
+                    {
+                        key: "solidarity_mut",
+                        label: "De prévoyance et de solidarité",
+                        icon: "🛡️",
+                    },
+                    { key: "assurance", label: "D'assurance", icon: "📋" },
+                ],
+                ong: [
+                    {
+                        key: "humanitarian",
+                        label: "Humanitaire / Urgence",
+                        icon: "🚑",
+                    },
+                    {
+                        key: "development",
+                        label: "De développement",
+                        icon: "🌱",
+                    },
+                    {
+                        key: "advocacy",
+                        label: "Plaidoyer / Défense des droits",
+                        icon: "⚖️",
+                    },
+                    { key: "health_ong", label: "Santé", icon: "💊" },
+                    {
+                        key: "education",
+                        label: "Éducation & Enfance",
+                        icon: "📚",
+                    },
+                    {
+                        key: "rights",
+                        label: "Droits humains & Justice",
+                        icon: "🕊️",
+                    },
+                ],
+            };
+
+            const I18N = {
+                fr: {
+                    fonctionnalites: "Fonctionnalités",
+                    sinscrire: "S'inscrire",
+                    faireUnDon: "Faire un don",
+                    opportunites: "Opportunités",
+                    pays: "Pays ▾",
+                    connexion: "Connexion",
+                    inscription: "Inscription",
+                    adhesion: "Adhésion",
+                    expression: "Expression",
+                    connexionCard: "Connexion",
+                    adhesionDesc:
+                        "Rejoignez une organisation. Remplissez votre dossier d'adhésion en quelques étapes.",
+                    expressionDesc:
+                        "Partagez vos opportunités et annonces avec la communauté.",
+                    connexionDesc:
+                        "Accédez à votre espace membre ou responsable d'organisation.",
+                    nosServices: "Nos services",
+                    commentCaMarche: "Comment ça marche ?",
+                    choixType: "Quel est votre profil ?",
+                    personne: "Personne physique",
+                    representant: "Représentant d'organisation",
+                    tutelle: "Structure de tutelle :",
+                    footerTagline:
+                        "Plateforme africaine de gestion des organisations d'entraide : associations, mutuelles et ONG.",
+                    // Step labels
+                    stepA1Label: "Étape 1 / 6 — Pays, type et organisation à rejoindre",
+                    stepA2Label: "Étape 2 / 6 — Informations personnelles",
+                    stepA3Label: "Étape 3 / 6 — Coordonnées",
+                    stepA4Label: "Étape 4 / 6 — Pièce d'identité",
+                    stepA5Label: "Étape 5 / 6 — Informations spécifiques",
+                    stepA6Label: "Étape 6 / 6 — Signature & Pack",
+                    // Form labels
+                    paysLabel: "Pays",
+                    typeOrgLabel: "Type d'organisation",
+                    orgRejoindreLabel: "Organisation à rejoindre",
+                    selectPays: "— Sélectionner un pays —",
+                    selectOrg: "— Sélectionner une organisation —",
+                    nomLabel: "Nom",
+                    prenomsLabel: "Prénoms",
+                    sexeLabel: "Sexe",
+                    dateNaissanceLabel: "Date de naissance",
+                    sitMatLabel: "Situation matrimoniale",
+                    nationaliteLabel: "Nationalité",
+                    adresseLabel: "Adresse postale complète",
+                    telephoneLabel: "Téléphone",
+                    emailLabel: "Email",
+                    numPieceLabel: "Numéro de pièce d'identité",
+                    typePieceLabel: "Type de pièce",
+                    statutsLabel: "J'accepte les statuts et le règlement intérieur",
+                    reglementLabel: "J'accepte le règlement intérieur",
+                    signatureLabel: "Cliquez ici pour apposer votre signature électronique",
+                    signatureSigned: "Signature apposée — Cliquez pour annuler",
+                    packLabel: "Choisissez votre pack tarifaire",
+                    mensuel: "Mensuel",
+                    trimestriel: "Trimestriel",
+                    annuel: "Annuel",
+                    // Buttons
+                    precedent: "← Précédent",
+                    suivant: "Suivant →",
+                    soumettre: "✅ Soumettre",
+                    fermer: "Fermer",
+                    // Success messages
+                    adhesionSuccess: "Adhésion soumise avec succès !",
+                    adhesionSuccessDesc: "Votre dossier a été transmis. Vous recevrez vos identifiants de connexion par email sous 24h.",
+                    // Organization types
+                    association: "Association",
+                    mutuelle: "Mutuelle",
+                    ong: "ONG",
+                    // Alerts
+                    ageWarning: "Vous devez avoir au moins 18 ans.",
+                    requiredField: "Ce champ est requis.",
+                    invalidEmail: "Email invalide.",
+                    selectCountry: "Veuillez sélectionner un pays.",
+                    selectOrgType: "Veuillez choisir un type d'organisation.",
+                    selectOrganization: "Veuillez choisir une organisation.",
+                    acceptStatuts: "Vous devez accepter les statuts.",
+                    choosePack: "Veuillez choisir un pack tarifaire.",
+                    signDocument: "Veuillez apposer votre signature.",
+                    // How it works
+                    howStep1Title: "Inscrivez-vous",
+                    howStep1Desc: "Choisissez votre profil et remplissez le formulaire d'inscription.",
+                    howStep2Title: "Choisissez votre organisation",
+                    howStep2Desc: "Sélectionnez une organisation existante dans votre pays ou créez la vôtre.",
+                    howStep3Title: "Commencez à utiliser",
+                    howStep3Desc: "Recevez vos identifiants par e-mail et accédez immédiatement à tous les services.",
+                    // Sections
+                    nos6Pays: "Nos 6 pays couverts",
+                    paysSectionDesc: "Sélectionnez un pays pour personnaliser votre expérience",
+                    // Stats
+                    paysCouverts: "Pays couverts",
+                    organisations: "Organisations",
+                    membresActifs: "Membres actifs",
+                    satisfaction: "Satisfaction",
+                    // Services
+                    service1Title: "Pilotage et maîtrise des portefeuilles",
+                    service1Desc: "Tableaux de bord et outils d'extraction de données pour une vision claire de vos activités et de vos adhérents.",
+                    service2Title: "Agilité et rapidité de déploiement",
+                    service2Desc: "Solution en mode SaaS, intégration facile et personnalisation rapide pour s'adapter à vos spécificités.",
+                    service3Title: "Sécurité et traçabilité",
+                    service3Desc: "Protection des données, piste d'audit complète et gestion des habilitations pour une maîtrise totale.",
+                    service4Title: "Messagerie et communication",
+                    service4Desc: "Échangez directement avec les membres et les responsables depuis la plateforme.",
+                    // Footer
+                    plateforme: "Plateforme",
+                    compte: "Compte",
+                    tousDroits: "© 2024 OMUTASS. Tous droits réservés.",
+                    version: "Version 1.0.0",
+                },
+                en: {
+                    fonctionnalites: "Features",
+                    sinscrire: "Sign Up",
+                    faireUnDon: "Donate",
+                    opportunites: "Opportunities",
+                    pays: "Country ▾",
+                    connexion: "Login",
+                    inscription: "Register",
+                    adhesion: "Membership",
+                    expression: "Expression",
+                    connexionCard: "Login",
+                    adhesionDesc:
+                        "Join an organization. Complete your membership application.",
+                    expressionDesc:
+                        "Share your opportunities and announcements with the community.",
+                    connexionDesc:
+                        "Access your member or organization manager space.",
+                    nosServices: "Our services",
+                    commentCaMarche: "How it works?",
+                    choixType: "What is your profile?",
+                    personne: "Individual",
+                    representant: "Organization Representative",
+                    tutelle: "Authorized supervisory body:",
+                    footerTagline:
+                        "African platform for managing mutual aid organizations.",
+                    // Step labels
+                    stepA1Label: "Step 1 / 6 — Country, type and organization to join",
+                    stepA2Label: "Step 2 / 6 — Personal information",
+                    stepA3Label: "Step 3 / 6 — Contact details",
+                    stepA4Label: "Step 4 / 6 — ID document",
+                    stepA5Label: "Step 5 / 6 — Specific information",
+                    stepA6Label: "Step 6 / 6 — Signature & Package",
+                    // Form labels
+                    paysLabel: "Country",
+                    typeOrgLabel: "Organization type",
+                    orgRejoindreLabel: "Organization to join",
+                    selectPays: "— Select a country —",
+                    selectOrg: "— Select an organization —",
+                    nomLabel: "Last name",
+                    prenomsLabel: "First names",
+                    sexeLabel: "Gender",
+                    dateNaissanceLabel: "Date of birth",
+                    sitMatLabel: "Marital status",
+                    nationaliteLabel: "Nationality",
+                    adresseLabel: "Full postal address",
+                    telephoneLabel: "Phone",
+                    emailLabel: "Email",
+                    numPieceLabel: "ID document number",
+                    typePieceLabel: "Document type",
+                    statutsLabel: "I accept the statutes and internal rules",
+                    reglementLabel: "I accept the internal rules",
+                    signatureLabel: "Click here to affix your electronic signature",
+                    signatureSigned: "Signature affixed — Click to cancel",
+                    packLabel: "Choose your subscription package",
+                    mensuel: "Monthly",
+                    trimestriel: "Quarterly",
+                    annuel: "Annual",
+                    // Buttons
+                    precedent: "← Previous",
+                    suivant: "Next →",
+                    soumettre: "✅ Submit",
+                    fermer: "Close",
+                    // Success messages
+                    adhesionSuccess: "Membership submitted successfully!",
+                    adhesionSuccessDesc: "Your application has been transmitted. You will receive your login credentials by email within 24h.",
+                    // Organization types
+                    association: "Association",
+                    mutuelle: "Mutual",
+                    ong: "NGO",
+                    // Alerts
+                    ageWarning: "You must be at least 18 years old.",
+                    requiredField: "This field is required.",
+                    invalidEmail: "Invalid email.",
+                    selectCountry: "Please select a country.",
+                    selectOrgType: "Please choose an organization type.",
+                    selectOrganization: "Please choose an organization.",
+                    acceptStatuts: "You must accept the statutes.",
+                    choosePack: "Please choose a subscription package.",
+                    signDocument: "Please affix your signature.",
+                    // How it works
+                    howStep1Title: "Sign up",
+                    howStep1Desc: "Choose your profile and fill out the registration form.",
+                    howStep2Title: "Choose your organization",
+                    howStep2Desc: "Select an existing organization in your country or create your own.",
+                    howStep3Title: "Start using",
+                    howStep3Desc: "Receive your login credentials by email and immediately access all services.",
+                    // Sections
+                    nos6Pays: "Our 6 covered countries",
+                    paysSectionDesc: "Select a country to customize your experience",
+                    // Stats
+                    paysCouverts: "Countries covered",
+                    organisations: "Organizations",
+                    membresActifs: "Active members",
+                    satisfaction: "Satisfaction",
+                    // Services
+                    service1Title: "Portfolio management and control",
+                    service1Desc: "Dashboards and data extraction tools for a clear view of your activities and members.",
+                    service2Title: "Agility and rapid deployment",
+                    service2Desc: "SaaS solution, easy integration and rapid customization to adapt to your specificities.",
+                    service3Title: "Security and traceability",
+                    service3Desc: "Data protection, complete audit trail and rights management for total control.",
+                    service4Title: "Messaging and communication",
+                    service4Desc: "Exchange directly with members and managers from the platform.",
+                    // Footer
+                    plateforme: "Platform",
+                    compte: "Account",
+                    tousDroits: "© 2024 OMUTASS. All rights reserved.",
+                    version: "Version 1.0.0",
+                },
+            };
+
+            /* =====================================================================
+   STATE
+===================================================================== */
+            let currentLang = localStorage.getItem("omutass_lang") || "fr";
+            let selectedCountryKey =
+                localStorage.getItem("omutass_country") || null;
+            let currentPath = null,
+                currentStep = 0;
+            let selectedOrg = null,
+                selectedOrgMainType = null,
+                selectedOrgSubtype = null;
+            let selectedPack = null,
+                signatureDone = false;
+
+            /* =====================================================================
+   INIT
+===================================================================== */
+            document.addEventListener("DOMContentLoaded", () => {
+                applyLang(currentLang);
+                buildPaysDropdown();
+                buildCountriesGrid();
+                if (selectedCountryKey && COUNTRIES[selectedCountryKey])
+                    applyCountry(selectedCountryKey);
+                const bd = document.getElementById("a2BirthDate");
+                if (bd) bd.max = new Date().toISOString().split("T")[0];
+            });
+
+            /* =====================================================================
+   LANGUE
+===================================================================== */
+            function selectLang(lang) {
+                currentLang = lang;
+                localStorage.setItem("omutass_lang", lang);
+                document.documentElement.lang = lang;
+                applyLang(lang);
+                buildPaysDropdown();
+                buildCountriesGrid();
+                if (
+                    selectedCountryKey &&
+                    COUNTRIES[selectedCountryKey].lang !== lang
+                )
+                    resetCountry();
+            }
+            function applyLang(lang) {
+                const t = I18N[lang];
+                document.querySelectorAll("[data-i18n]").forEach((el) => {
+                    const k = el.dataset.i18n;
+                    if (t[k] !== undefined) {
+                        if (el.tagName === "OPTION") {
+                            el.textContent = t[k];
+                        } else {
+                            el.textContent = t[k];
+                        }
+                    }
+                });
+                document
+                    .getElementById("langBtnFr")
+                    .classList.toggle("active", lang === "fr");
+                document
+                    .getElementById("langBtnEn")
+                    .classList.toggle("active", lang === "en");
+            }
+
+            /* =====================================================================
+   PAYS
+===================================================================== */
+            function buildPaysDropdown() {
+                const dd = document.getElementById("paysDropdown");
+                dd.innerHTML = "";
+                Object.entries(COUNTRIES).forEach(([key, c]) => {
+                    if (c.lang !== currentLang) return;
+                    const btn = document.createElement("button");
+                    btn.className =
+                        "nav-dropdown-item" +
+                        (selectedCountryKey === key ? " selected" : "");
+                    btn.innerHTML = `<span class="di-flag">${c.flag}</span> ${c.name}`;
+                    btn.onclick = () => {
+                        applyCountry(key);
+                        closePaysDropdown();
+                    };
+                    dd.appendChild(btn);
+                });
+            }
+            function buildCountriesGrid() {
+                const grid = document.getElementById("countriesGrid");
+                if (!grid) return;
+                grid.innerHTML = "";
+                Object.entries(COUNTRIES).forEach(([key, c]) => {
+                    const div = document.createElement("div");
+                    div.className =
+                        "country-item" +
+                        (selectedCountryKey === key ? " selected" : "");
+                    div.id = "cgrid_" + key;
+                    div.innerHTML = `<span class="country-flag-big">${c.flag}</span><div class="country-item-info"><div class="country-item-name">${c.name}</div><div class="country-item-meta">${c.monnaie}</div><span class="country-item-lang ${c.lang === "en" ? "en" : ""}">${c.lang === "fr" ? "🇫🇷 Français" : "🇬🇧 English"}</span></div>`;
+                    div.onclick = () => applyCountry(key);
+                    grid.appendChild(div);
+                });
+            }
+            function applyCountry(key) {
+                const c = COUNTRIES[key];
+                if (!c) return;
+                selectedCountryKey = key;
+                localStorage.setItem("omutass_country", key);
+                /* Navbar */
+                const nav = document.getElementById("mainNav");
+                nav.classList.add("country-active");
+                nav.style.background = c.navGradient;
+                /* Banner */
+                const banner = document.getElementById("countryBanner");
+                banner.style.background = c.bannerGradient;
+                document
+                    .getElementById("bannerCountryInfo")
+                    .classList.add("visible");
+                document
+                    .getElementById("bannerTutelle")
+                    .classList.add("visible");
+                document.getElementById("bannerCode").textContent = c.display;
+                document.getElementById("bannerArmoirie").textContent =
+                    c.armoirie;
+                document.getElementById("bannerDevise").textContent = c.devise;
+                document.getElementById("bannerMonnaie").textContent =
+                    c.monnaie;
+                document.getElementById("bannerLangue").textContent = c.langue;
+                document.getElementById("bannerLongitude").textContent =
+                    c.longitude + "°";
+                document.getElementById("bannerLatitude").textContent =
+                    c.latitude + "°";
+                document.getElementById("bannerTutelleName").textContent =
+                    c.tutelle + " (" + c.tutelleSigle + ")";
+                /* Grille */
+                document
+                    .querySelectorAll(".country-item")
+                    .forEach((el) => el.classList.remove("selected"));
+                const gi = document.getElementById("cgrid_" + key);
+                if (gi) gi.classList.add("selected");
+                /* Tutelle modal */
+                const b3t = document.getElementById("b3TutelleLabel");
+                if (b3t) b3t.textContent = c.tutelle;
+                buildPaysDropdown();
+                updatePackPrices(key);
+                populateModalCountries();
+            }
+            function resetCountry() {
+                selectedCountryKey = null;
+                localStorage.removeItem("omutass_country");
+                const nav = document.getElementById("mainNav");
+                nav.classList.remove("country-active");
+                nav.style.background = "#A0DAA9";
+                const banner = document.getElementById("countryBanner");
+                banner.style.background = "#A0DAA9";
+                document
+                    .getElementById("bannerCountryInfo")
+                    .classList.remove("visible");
+                document
+                    .getElementById("bannerTutelle")
+                    .classList.remove("visible");
+                document
+                    .querySelectorAll(".country-item")
+                    .forEach((el) => el.classList.remove("selected"));
+                buildPaysDropdown();
+            }
+            function togglePaysDropdown() {
+                document
+                    .getElementById("paysDropdown")
+                    .classList.toggle("open");
+            }
+            function closePaysDropdown() {
+                document
+                    .getElementById("paysDropdown")
+                    .classList.remove("open");
+            }
+            document.addEventListener("click", (e) => {
+                if (!e.target.closest(".nav-dropdown-wrap"))
+                    closePaysDropdown();
+            });
+
+            /* =====================================================================
+   PACK PRICES
+===================================================================== */
+            function updatePackPrices(key) {
+                const c = COUNTRIES[key];
+                if (!c) return;
+                if (c.isNGN) {
+                    document.getElementById("priceMensuel").textContent =
+                        "₦1 500";
+                    document.getElementById("priceTrimestriel").textContent =
+                        "₦4 000";
+                    document.getElementById("priceAnnuel").textContent =
+                        "₦15 000";
+                    document.getElementById("unitMensuel").textContent =
+                        "NGN / month";
+                    document.getElementById("unitTrimestriel").textContent =
+                        "NGN / quarter";
+                    document.getElementById("unitAnnuel").textContent =
+                        "NGN / year";
+                } else {
+                    document.getElementById("priceMensuel").textContent =
+                        "5 000";
+                    document.getElementById("priceTrimestriel").textContent =
+                        "13 500";
+                    document.getElementById("priceAnnuel").textContent =
+                        "50 000";
+                    document.getElementById("unitMensuel").textContent =
+                        "FCFA / mois";
+                    document.getElementById("unitTrimestriel").textContent =
+                        "FCFA / trimestre";
+                    document.getElementById("unitAnnuel").textContent =
+                        "FCFA / an";
+                }
+            }
+            function selectPack(pack) {
+                selectedPack = pack;
+                ["mensuel", "trimestriel", "annuel"].forEach((p) => {
+                    document
+                        .getElementById(
+                            "pack" + p.charAt(0).toUpperCase() + p.slice(1),
+                        )
+                        .classList.toggle("selected", p === pack);
+                });
+            }
+
+            /* =====================================================================
+   MODALS
+===================================================================== */
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.add("open");
+                document.body.style.overflow = "hidden";
+                if (id === "inscriptionModal") {
+                    resetWizard();
+                    populateModalCountries();
+                }
+            }
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove("open");
+                document.body.style.overflow = "";
+            }
+            document.querySelectorAll(".modal-overlay").forEach((ov) => {
+                ov.addEventListener("click", (e) => {
+                    if (e.target === ov) closeModal(ov.id);
+                });
+            });
+
+            /* =====================================================================
+   WIZARD
+===================================================================== */
+            function resetWizard() {
+                currentPath = null;
+                currentStep = 0;
+                selectedOrg = null;
+                selectedOrgMainType = null;
+                selectedOrgSubtype = null;
+                selectedA1OrgType = null;
+                selectedPack = null;
+                signatureDone = false;
+                document
+                    .querySelectorAll(".wizard-step-panel")
+                    .forEach((p) => p.classList.remove("active"));
+                document.getElementById("step0").classList.add("active");
+                document.getElementById("inscriptionModalTitle").textContent =
+                    "Inscription / Adhésion";
+                ["btnPrev", "btnNext", "btnSubmit", "btnClose"].forEach(
+                    (id) =>
+                        (document.getElementById(id).style.display = "none"),
+                );
+                document
+                    .getElementById("tcPersonne")
+                    .classList.remove("selected");
+                document
+                    .getElementById("tcRepresentant")
+                    .classList.remove("selected");
+                // Reset organization type selection
+                ["a1tAssociation", "a1tMutuelle", "a1tOng"].forEach((id) => {
+                    document.getElementById(id).classList.remove("selected");
+                });
+                document.getElementById("a1TypeGroup").style.display = "none";
+                document.getElementById("a1OrgGroup").style.display = "none";
+                const sz = document.getElementById("signatureZone");
+                if (sz) {
+                    sz.classList.remove("signed");
+                    sz.textContent =
+                        "✍️ Cliquez ici pour apposer votre signature électronique";
+                }
+            }
+            function choosePath(path) {
+                currentPath = path;
+                document
+                    .getElementById("tcPersonne")
+                    .classList.toggle("selected", path === "A");
+                document
+                    .getElementById("tcRepresentant")
+                    .classList.toggle("selected", path === "B");
+                currentStep = 1;
+                showWizardStep();
+            }
+            const TITLES = {
+                A: {
+                    1: "Adhésion — Organisation",
+                    2: "Adhésion — Infos personnelles",
+                    3: "Adhésion — Coordonnées",
+                    4: "Adhésion — Pièce d'identité",
+                    5: "Adhésion — Questions spécifiques",
+                    6: "Adhésion — Signature & Pack",
+                    7: "Confirmation",
+                },
+                B: {
+                    1: "Organisation — Type",
+                    2: "Organisation — Informations",
+                    3: "Organisation — Documents",
+                    4: "Organisation — Représentant",
+                    5: "Confirmation",
+                },
+            };
+            function showWizardStep() {
+                document
+                    .querySelectorAll(".wizard-step-panel")
+                    .forEach((p) => p.classList.remove("active"));
+                const panel = document.getElementById(
+                    "step" + currentPath + currentStep,
+                );
+                if (panel) panel.classList.add("active");
+                document.getElementById("inscriptionModalTitle").textContent =
+                    TITLES[currentPath]?.[currentStep] || "Inscription";
+                const maxStep = currentPath === "A" ? 7 : 5;
+                const isSuccess = currentStep === maxStep;
+                const isBeforeSubmit = currentStep === maxStep - 1;
+                document.getElementById("btnPrev").style.display =
+                    currentStep > 1 ? "inline-flex" : "none";
+                document.getElementById("btnNext").style.display =
+                    !isSuccess && !isBeforeSubmit ? "inline-flex" : "none";
+                document.getElementById("btnSubmit").style.display =
+                    isBeforeSubmit ? "inline-flex" : "none";
+                document.getElementById("btnClose").style.display = isSuccess
+                    ? "inline-flex"
+                    : "none";
+            }
+            function wizardNext() {
+                if (!validateStep()) return;
+                if (currentPath === "A" && currentStep === 4)
+                    renderSpecificFields();
+                currentStep++;
+                showWizardStep();
+            }
+            function wizardPrev() {
+                currentStep--;
+                showWizardStep();
+            }
+            function wizardSubmit() {
+                if (!validateStep()) return;
+                currentPath === "A" ? submitAdhesion() : submitInscription();
+            }
+
+            function validateStep() {
+                if (currentPath === "A") {
+                    if (currentStep === 1) {
+                        if (!document.getElementById("a1Country").value) {
+                            alert(currentLang === "en" ? "Please select a country." : "Veuillez sélectionner un pays.");
+                            return false;
+                        }
+                        if (!selectedA1OrgType) {
+                            alert(currentLang === "en" ? "Please choose an organization type." : "Veuillez choisir un type d'organisation.");
+                            return false;
+                        }
+                        if (!document.getElementById("a1Org").value) {
+                            alert(currentLang === "en" ? "Please choose an organization." : "Veuillez choisir une organisation.");
+                            return false;
+                        }
+                    }
+                    if (currentStep === 2) {
+                        if (!document.getElementById("a2Nom").value.trim()) {
+                            alert("Le nom est requis.");
+                            return false;
+                        }
+                        if (
+                            !document.getElementById("a2Prenoms").value.trim()
+                        ) {
+                            alert("Les prénoms sont requis.");
+                            return false;
+                        }
+                        if (!document.getElementById("a2Sexe").value) {
+                            alert("Veuillez sélectionner votre sexe.");
+                            return false;
+                        }
+                        if (!document.getElementById("a2BirthDate").value) {
+                            alert("La date de naissance est requise.");
+                            return false;
+                        }
+                        if (
+                            document
+                                .getElementById("ageWarning")
+                                .classList.contains("visible")
+                        ) {
+                            alert("Vous devez avoir au moins 18 ans.");
+                            return false;
+                        }
+                        if (!document.getElementById("a2SitMat").value) {
+                            alert("La situation matrimoniale est requise.");
+                            return false;
+                        }
+                    }
+                    if (currentStep === 3) {
+                        if (
+                            !document
+                                .getElementById("a3Nationalite")
+                                .value.trim()
+                        ) {
+                            alert("La nationalité est requise.");
+                            return false;
+                        }
+                        if (
+                            !document.getElementById("a3Adresse").value.trim()
+                        ) {
+                            alert("L'adresse est requise.");
+                            return false;
+                        }
+                        if (!document.getElementById("a3Tel").value.trim()) {
+                            alert("Le téléphone est requis.");
+                            return false;
+                        }
+                        const em = document
+                            .getElementById("a3Email")
+                            .value.trim();
+                        if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+                            alert("Email invalide.");
+                            return false;
+                        }
+                    }
+                    if (currentStep === 4) {
+                        if (
+                            !document.getElementById("a4NumPiece").value.trim()
+                        ) {
+                            alert("Le numéro de pièce est requis.");
+                            return false;
+                        }
+                    }
+                    if (currentStep === 6) {
+                        if (!document.getElementById("a6Statuts").checked) {
+                            alert("Vous devez accepter les statuts.");
+                            return false;
+                        }
+                        if (!signatureDone) {
+                            alert("Veuillez apposer votre signature.");
+                            return false;
+                        }
+                        if (!selectedPack) {
+                            alert("Veuillez choisir un pack tarifaire.");
+                            return false;
+                        }
+                    }
+                } else {
+                    if (currentStep === 1) {
+                        if (!selectedOrgMainType) {
+                            alert("Veuillez choisir un type d'organisation.");
+                            return false;
+                        }
+                        if (!selectedOrgSubtype) {
+                            alert("Veuillez choisir un sous-type.");
+                            return false;
+                        }
+                    }
+                    if (currentStep === 2) {
+                        if (!document.getElementById("b2Nom").value.trim()) {
+                            alert("Le nom est requis.");
+                            return false;
+                        }
+                        if (!document.getElementById("b2Objet").value.trim()) {
+                            alert("L'objet social est requis.");
+                            return false;
+                        }
+                        if (
+                            !document.getElementById("b2Adresse").value.trim()
+                        ) {
+                            alert("L'adresse est requise.");
+                            return false;
+                        }
+                        if (!document.getElementById("b2Pays").value) {
+                            alert("Le pays est requis.");
+                            return false;
+                        }
+                        if (
+                            !document.getElementById("b2Localite").value.trim()
+                        ) {
+                            alert("La localité est requise.");
+                            return false;
+                        }
+                    }
+                    if (currentStep === 4) {
+                        if (!document.getElementById("b4Nom").value.trim()) {
+                            alert("Le nom est requis.");
+                            return false;
+                        }
+                        if (!document.getElementById("b4Prenom").value.trim()) {
+                            alert("Le prénom est requis.");
+                            return false;
+                        }
+                        if (!document.getElementById("b4Titre").value.trim()) {
+                            alert("Le titre est requis.");
+                            return false;
+                        }
+                        const em = document
+                            .getElementById("b4Email")
+                            .value.trim();
+                        if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+                            alert("Email invalide.");
+                            return false;
+                        }
+                        if (!document.getElementById("b4Tel").value.trim()) {
+                            alert("Le téléphone est requis.");
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            function checkAge() {
+                const val = document.getElementById("a2BirthDate").value;
+                if (!val) return;
+                const birth = new Date(val),
+                    now = new Date();
+                let age = now.getFullYear() - birth.getFullYear();
+                if (
+                    now.getMonth() - birth.getMonth() < 0 ||
+                    (now.getMonth() === birth.getMonth() &&
+                        now.getDate() < birth.getDate())
+                )
+                    age--;
+                const warn = document.getElementById("ageWarning"),
+                    next = document.getElementById("btnNext");
+                if (age < 18) {
+                    warn.classList.add("visible");
+                    if (next) next.disabled = true;
+                } else {
+                    warn.classList.remove("visible");
+                    if (next) next.disabled = false;
+                }
+            }
+
+            function populateModalCountries() {
+                const t = I18N[currentLang];
+                const selectPaysText = t ? t.selectPays : "— Sélectionner un pays —";
+                
+                ["a1Country", "b2Pays"].forEach((id) => {
+                    const sel = document.getElementById(id);
+                    if (!sel) return;
+                    sel.innerHTML =
+                        `<option value="" data-i18n="selectPays">${selectPaysText}</option>`;
+                    Object.entries(COUNTRIES).forEach(([key, c]) => {
+                        if (c.lang !== currentLang) return;
+                        const opt = document.createElement("option");
+                        opt.value = key;
+                        opt.textContent = c.flag + " " + c.name;
+                        if (key === selectedCountryKey) opt.selected = true;
+                        sel.appendChild(opt);
+                    });
+                    if (id === "a1Country" && selectedCountryKey)
+                        onA1CountryChange();
+                });
+            }
+            let selectedA1OrgType = null;
+
+            function onA1CountryChange() {
+                const key = document.getElementById("a1Country").value;
+                const typeGrp = document.getElementById("a1TypeGroup"),
+                    orgGrp = document.getElementById("a1OrgGroup"),
+                    sel = document.getElementById("a1Org");
+                if (!key) {
+                    typeGrp.style.display = "none";
+                    orgGrp.style.display = "none";
+                    return;
+                }
+                // Show organization type selection first
+                typeGrp.style.display = "block";
+                orgGrp.style.display = "none";
+                selectedA1OrgType = null;
+                selectedOrg = null;
+                // Reset type selection
+                ["a1tAssociation", "a1tMutuelle", "a1tOng"].forEach((id) => {
+                    document.getElementById(id).classList.remove("selected");
+                });
+                updatePackPrices(key);
+                const b3t = document.getElementById("b3TutelleLabel");
+                if (b3t && COUNTRIES[key])
+                    b3t.textContent = COUNTRIES[key].tutelle;
+            }
+
+            function selectA1OrgType(type) {
+                selectedA1OrgType = type;
+                const key = document.getElementById("a1Country").value;
+                const orgGrp = document.getElementById("a1OrgGroup"),
+                    sel = document.getElementById("a1Org");
+                
+                // Update type selection UI
+                ["a1tAssociation", "a1tMutuelle", "a1tOng"].forEach((id) => {
+                    document.getElementById(id).classList.remove("selected");
+                });
+                document.getElementById("a1t" + type.charAt(0).toUpperCase() + type.slice(1)).classList.add("selected");
+                
+                // Filter and show organizations by type
+                if (!key) return;
+                orgGrp.style.display = "block";
+                sel.innerHTML =
+                    '<option value="">— Sélectionner une organisation —</option>';
+                (SAMPLE_ORGS[key] || [])
+                    .filter((org) => org.type === type)
+                    .forEach((org) => {
+                        const opt = document.createElement("option");
+                        opt.value = org.id;
+                        opt.textContent = org.name;
+                        opt.dataset.subtype = org.subtype;
+                        sel.appendChild(opt);
+                    });
+                document.getElementById("a1OrgHint").textContent = "";
+                selectedOrg = null;
+            }
+
+            function onA1OrgChange() {
+                const sel = document.getElementById("a1Org"),
+                    opt = sel.options[sel.selectedIndex];
+                if (!opt.value) {
+                    selectedOrg = null;
+                    return;
+                }
+                const k = document.getElementById("a1Country").value;
+                selectedOrg = (SAMPLE_ORGS[k] || []).find(
+                    (o) => o.id === parseInt(opt.value),
+                );
+                const lab = {
+                    association: "🤝 Association",
+                    mutuelle: "🛡️ Mutuelle",
+                    ong: "🌍 ONG",
+                };
+                document.getElementById("a1OrgHint").textContent = selectedOrg
+                    ? "Type : " + (lab[selectedOrg.type] || selectedOrg.type)
+                    : "";
+            }
+            function selectOrgMainType(type) {
+                selectedOrgMainType = type;
+                selectedOrgSubtype = null;
+                ["association", "mutuelle", "ong"].forEach((t) =>
+                    document
+                        .getElementById(
+                            "bt" + t.charAt(0).toUpperCase() + t.slice(1),
+                        )
+                        .classList.toggle("selected", t === type),
+                );
+                const container = document.getElementById("subtypeContainer"),
+                    grid = document.getElementById("subtypeGrid");
+                container.style.display = "block";
+                grid.innerHTML = "";
+                (ORG_SUBTYPES[type] || []).forEach((sub) => {
+                    const div = document.createElement("div");
+                    div.className = "st-item";
+                    div.textContent = sub.icon + " " + sub.label;
+                    div.onclick = () => {
+                        grid.querySelectorAll(".st-item").forEach((el) =>
+                            el.classList.remove("selected"),
+                        );
+                        div.classList.add("selected");
+                        selectedOrgSubtype = sub.key;
+                    };
+                    grid.appendChild(div);
+                });
+            }
+            function renderSpecificFields() {
+                const container = document.getElementById(
+                    "specificFieldsContainer",
+                );
+                const subtype = selectedOrg ? selectedOrg.subtype : null;
+                const fields =
+                    subtype && ORG_QUESTIONS[subtype]
+                        ? ORG_QUESTIONS[subtype]
+                        : null;
+                const orgName = selectedOrg
+                    ? selectedOrg.name
+                    : "votre organisation";
+                document.getElementById("a5SubLabel").textContent =
+                    "Étape 5 / 6 — Informations spécifiques à " + orgName;
+                if (!fields || fields.length === 0) {
+                    container.innerHTML =
+                        '<div class="form-group"><label class="form-label">Informations complémentaires</label><textarea class="form-control" rows="4" placeholder="Précisez toute information pertinente…"></textarea></div>';
+                    return;
+                }
+                container.innerHTML = fields
+                    .map((f) => {
+                        const req = f.required
+                            ? '<span class="required">*</span>'
+                            : "";
+                        let inp = "";
+                        if (f.type === "text" || f.type === "number")
+                            inp = `<input type="${f.type}" class="form-control" id="sf_${f.id}" placeholder="${f.label}">`;
+                        else if (f.type === "select") {
+                            const opts = f.options
+                                .map((o) => `<option>${o}</option>`)
+                                .join("");
+                            inp = `<select class="form-control" id="sf_${f.id}"><option value="">— Sélectionner —</option>${opts}</select>`;
+                        } else if (f.type === "textarea")
+                            inp = `<textarea class="form-control" id="sf_${f.id}" rows="3" placeholder="${f.label}"></textarea>`;
+                        return `<div class="form-group"><label class="form-label">${f.label} ${req}</label>${inp}</div>`;
+                    })
+                    .join("");
+            }
+            function toggleSignature() {
+                signatureDone = !signatureDone;
+                const zone = document.getElementById("signatureZone");
+                zone.classList.toggle("signed", signatureDone);
+                zone.textContent = signatureDone
+                    ? "✅ Signature apposée — Cliquez pour annuler"
+                    : "✍️ Cliquez ici pour apposer votre signature électronique";
+            }
+            function markUploaded(rowId, fileId, statusId) {
+                const fi =
+                    typeof fileId === "string"
+                        ? document.getElementById(fileId)
+                        : fileId;
+                const row =
+                    typeof rowId === "string"
+                        ? document.getElementById(rowId)
+                        : rowId;
+                const st =
+                    typeof statusId === "string"
+                        ? document.getElementById(statusId)
+                        : statusId;
+                if (fi && fi.files && fi.files[0]) {
+                    if (row) row.classList.add("uploaded");
+                    if (st) st.textContent = "✅ " + fi.files[0].name;
+                }
+            }
+            function submitAdhesion() {
+                const email = document.getElementById("a3Email").value.trim();
+                document.getElementById("confirmEmail").textContent =
+                    email || "votre email";
+                currentStep = 7;
+                showWizardStep();
+            }
+            function submitInscription() {
+                const email = document.getElementById("b4Email").value.trim();
+                document.getElementById("confirmOrgEmail").textContent =
+                    email || "votre email";
+                currentStep = 5;
+                showWizardStep();
+            }
+
+            /* =====================================================================
+   DON
+===================================================================== */
+            function selectAmount(amount, btn) {
+                document
+                    .querySelectorAll(".amount-btn")
+                    .forEach((b) => b.classList.remove("selected"));
+                if (btn) btn.classList.add("selected");
+                document.getElementById("donAmount").value = amount;
+            }
+            function submitDon() {
+                const amount = document.getElementById("donAmount").value;
+                const nom = document.getElementById("donNom").value.trim();
+                const email = document.getElementById("donEmail").value.trim();
+                if (!amount || amount < 1000) {
+                    alert("Montant minimum : 1000.");
+                    return;
+                }
+                if (!nom) {
+                    alert("Veuillez saisir votre nom.");
+                    return;
+                }
+                if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    alert("Email invalide.");
+                    return;
+                }
+                document.getElementById("donModalBody").innerHTML =
+                    `<div class="success-state"><div class="ss-icon">💚</div><div class="ss-title">Merci pour votre don !</div><div class="ss-desc">Un reçu de <strong>${parseInt(amount).toLocaleString("fr-FR")} FCFA</strong> a été envoyé à <strong>${email}</strong>.<br><br>Votre générosité contribue au développement des organisations d'entraide africaines. 🙏</div></div>`;
+                document.getElementById("donModalFooter").innerHTML =
+                    `<button class="btn btn-secondary" onclick="closeModal('donModal')">Fermer</button>`;
+            }
+
+            /* smooth scroll */
+            document.querySelectorAll('a[href^="#"]').forEach((a) => {
+                a.addEventListener("click", (e) => {
+                    const id = a.getAttribute("href").slice(1),
+                        el = document.getElementById(id);
+                    if (el) {
+                        e.preventDefault();
+                        el.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                        });
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>

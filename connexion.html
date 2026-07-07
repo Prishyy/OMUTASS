@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="OMUTASS — Plateforme de gestion d'organisations d'entraide en Afrique"
+        />
+        <title>OMUTASS — Connexion</title>
+        <link rel="stylesheet" href="../assets/css/style.css" />
+        <style>
+            /* Styles spécifiques à la page de login */
+            body {
+                overflow: hidden;
+            }
+            @media (max-width: 768px) {
+                body {
+                    overflow: auto;
+                }
+            }
+
+            .login-error {
+                background: var(--color-danger-light);
+                color: #b03628;
+                border: 1px solid #f5b7b1;
+                border-radius: var(--radius);
+                padding: var(--space-3) var(--space-4);
+                font-size: var(--font-size-sm);
+                margin-bottom: var(--space-4);
+                display: none;
+                align-items: center;
+                gap: var(--space-2);
+            }
+            .login-error.visible {
+                display: flex;
+            }
+
+            .session-msg {
+                background: var(--color-warning-light);
+                color: #c47a00;
+                border: 1px solid #fad7a0;
+                border-radius: var(--radius);
+                padding: var(--space-3) var(--space-4);
+                font-size: var(--font-size-sm);
+                margin-bottom: var(--space-4);
+                text-align: center;
+            }
+
+            .btn-connect {
+                width: 100%;
+                padding: var(--space-4);
+                font-size: var(--font-size-md);
+                font-weight: var(--font-weight-semibold);
+                border-radius: var(--radius-lg);
+                margin-top: var(--space-2);
+                position: relative;
+            }
+
+            .btn-connect .btn-spinner {
+                display: none;
+            }
+
+            .btn-connect.loading .btn-spinner {
+                display: inline-block;
+            }
+
+            .btn-connect.loading .btn-text {
+                visibility: hidden;
+            }
+
+            .forgot-link {
+                text-align: center;
+                margin-top: var(--space-4);
+                font-size: var(--font-size-sm);
+            }
+
+            .feature-list {
+                list-style: none;
+                margin-top: var(--space-6);
+            }
+
+            .feature-list li {
+                display: flex;
+                align-items: center;
+                gap: var(--space-3);
+                color: rgba(232, 240, 232, 0.85);
+                font-size: var(--font-size-sm);
+                margin-bottom: var(--space-3);
+            }
+
+            .feature-list li .feat-icon {
+                font-size: 18px;
+                width: 24px;
+                flex-shrink: 0;
+            }
+
+            /* Country selector + org list */
+            .login-country-selector {
+                margin-top: var(--space-6);
+            }
+            .login-country-label {
+                font-size: 12px;
+                font-weight: 700;
+                color: rgba(232, 240, 232, 0.7);
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+                margin-bottom: var(--space-2);
+            }
+            .login-country-select {
+                width: 100%;
+                padding: 8px 12px;
+                border-radius: 8px;
+                border: 1px solid rgba(232, 240, 232, 0.3);
+                background: rgba(232, 240, 232, 0.15);
+                color: #fff;
+                font-size: 13px;
+                font-family: inherit;
+                cursor: pointer;
+                transition: background 0.2s;
+            }
+            .login-country-select:focus {
+                outline: none;
+                background: rgba(232, 240, 232, 0.3);
+            }
+            .login-country-select option {
+                color: #333;
+                background: #E8F0E8;
+            }
+            .login-org-list {
+                margin-top: var(--space-3);
+                display: none;
+            }
+            .login-org-list.visible {
+                display: block;
+            }
+            .login-org-list-label {
+                font-size: 11px;
+                font-weight: 700;
+                color: rgba(232, 240, 232, 0.7);
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+                margin-bottom: var(--space-2);
+            }
+            .login-org-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 7px 10px;
+                border-radius: 7px;
+                background: rgba(232, 240, 232, 0.12);
+                margin-bottom: 6px;
+                font-size: 12px;
+                color: rgba(232, 240, 232, 0.9);
+                border: 1px solid rgba(232, 240, 232, 0.2);
+            }
+            .login-org-item .loi-type {
+                font-size: 15px;
+                flex-shrink: 0;
+            }
+            .login-org-item .loi-name {
+                flex: 1;
+                font-weight: 500;
+            }
+            .login-org-item .loi-badge {
+                font-size: 10px;
+                padding: 2px 6px;
+                border-radius: 10px;
+                background: rgba(232, 240, 232, 0.2);
+                color: rgba(232, 240, 232, 0.85);
+                white-space: nowrap;
+            }
+            .login-tutelle {
+                margin-top: var(--space-3);
+                padding: 8px 12px;
+                background: rgba(232, 240, 232, 0.1);
+                border-radius: 8px;
+                font-size: 11px;
+                color: rgba(232, 240, 232, 0.75);
+                display: none;
+            }
+            .login-tutelle.visible {
+                display: block;
+            }
+            .login-tutelle strong {
+                color: rgba(232, 240, 232, 0.9);
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Page de connexion GPOEC01 -->
+        <div class="login-page">
+            <!-- Côté gauche : branding -->
+            <div class="login-left">
+                <div class="login-brand">
+                    <!-- Logo -->
+                    <div class="login-logo-box">🤝</div>
+                    <h1>OMUTASS</h1>
+                    <p class="tagline">
+                        Plateforme de gestion d'entraide<br />
+                        <em>Entraide Management Platform</em>
+                    </p>
+
+                    <!-- Drapeaux des 6 pays -->
+                    <div class="login-flags">
+                        <div class="login-flag">
+                            <span class="flag-emoji">🇲🇱</span>
+                            <span class="flag-name">Mali</span>
+                        </div>
+                        <div class="login-flag">
+                            <span class="flag-emoji">🇧🇫</span>
+                            <span class="flag-name">Burkina</span>
+                        </div>
+                        <div class="login-flag">
+                            <span class="flag-emoji">🇧🇯</span>
+                            <span class="flag-name">Bénin</span>
+                        </div>
+                        <div class="login-flag">
+                            <span class="flag-emoji">🇨🇮</span>
+                            <span class="flag-name">Côte d'Ivoire</span>
+                        </div>
+                        <div class="login-flag">
+                            <span class="flag-emoji">🇳🇬</span>
+                            <span class="flag-name">Nigeria</span>
+                        </div>
+                        <div class="login-flag">
+                            <span class="flag-emoji">🇲🇬</span>
+                            <span class="flag-name">Madagascar</span>
+                        </div>
+                    </div>
+
+                    <p class="login-desc">
+                        Gérez vos associations, mutuelles et ONG.<br />
+                        Cotisations, décaissements, membres et opportunités —
+                        tout en un.
+                    </p>
+
+                    <!-- Sélecteur de pays + organisations -->
+                    <div class="login-country-selector">
+                        <div class="login-country-label">
+                            🌍 Filtrer par pays
+                        </div>
+                        <select
+                            class="login-country-select"
+                            id="loginCountrySelect"
+                            onchange="onLoginCountryChange()"
+                        >
+                            <option value="">— Tous les pays —</option>
+                            <option value="mali">🇲🇱 Mali</option>
+                            <option value="burkina">🇧🇫 Burkina Faso</option>
+                            <option value="benin">🇧🇯 Bénin</option>
+                            <option value="civ">🇨🇮 Côte d'Ivoire</option>
+                            <option value="nigeria">🇳🇬 Nigeria</option>
+                            <option value="madagascar">🇲🇬 Madagascar</option>
+                        </select>
+                        <div class="login-tutelle" id="loginTutelle">
+                            🏛️ Structure de tutelle :
+                            <strong id="loginTutelleName"></strong>
+                        </div>
+                        <div class="login-org-list" id="loginOrgList">
+                            <div class="login-org-list-label">
+                                Organisations disponibles
+                            </div>
+                            <div id="loginOrgItems"></div>
+                        </div>
+                    </div>
+
+                    <!-- Fonctionnalités clés -->
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feat-icon">💰</span> Gestion des
+                            cotisations et paiements
+                        </li>
+                        <li>
+                            <span class="feat-icon">📤</span> Suivi des
+                            décaissements
+                        </li>
+                        <li>
+                            <span class="feat-icon">👥</span> Gestion complète
+                            des membres
+                        </li>
+                        <li>
+                            <span class="feat-icon">🔍</span> Annonces
+                            d'opportunités
+                        </li>
+                        <li>
+                            <span class="feat-icon">📊</span> Tableaux de bord
+                            analytiques
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Côté droit : formulaire -->
+            <div class="login-right">
+                <div class="login-card">
+                    <!-- En-tête de la carte -->
+                    <div class="login-card-header">
+                        <h2>🔐 <span data-i18n="connexion">Connexion</span></h2>
+                        <p>
+                            <span data-i18n-fr="Connectez-vous à votre espace"
+                                >Connectez-vous à votre espace</span
+                            >
+                            <span
+                                data-i18n-en="Sign in to your account"
+                                style="display: none"
+                                >Sign in to your account</span
+                            >
+                        </p>
+                    </div>
+
+                    <!-- Message session expirée -->
+                    <div
+                        id="sessionMsg"
+                        class="session-msg"
+                        style="display: none"
+                    >
+                        ⏰ Votre session a expiré. Veuillez vous reconnecter.
+                    </div>
+
+                    <!-- Message d'erreur -->
+                    <div class="login-error" id="loginError">
+                        <span>⚠️</span>
+                        <span id="loginErrorMsg">Identifiants incorrects.</span>
+                    </div>
+
+                    <!-- Formulaire de connexion -->
+                    <form id="loginForm" novalidate>
+                        <!-- Champ Login -->
+                        <div class="form-group">
+                            <label class="form-label" for="loginInput">
+                                <span data-i18n="identifiant">Identifiant</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-icon">👤</span>
+                                <input
+                                    type="text"
+                                    id="loginInput"
+                                    name="login"
+                                    class="form-control"
+                                    placeholder="Votre identifiant ou email"
+                                    autocomplete="username"
+                                    required
+                                    aria-label="Identifiant"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Champ Mot de passe -->
+                        <div class="form-group">
+                            <label class="form-label" for="passwordInput">
+                                <span data-i18n="mot_de_passe"
+                                    >Mot de passe</span
+                                >
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-icon">🔒</span>
+                                <input
+                                    type="password"
+                                    id="passwordInput"
+                                    name="motdepasse"
+                                    class="form-control"
+                                    placeholder="Votre mot de passe"
+                                    autocomplete="current-password"
+                                    required
+                                    aria-label="Mot de passe"
+                                />
+                                <button
+                                    type="button"
+                                    class="input-suffix"
+                                    id="togglePassword"
+                                    aria-label="Voir/masquer le mot de passe"
+                                    title="Voir le mot de passe"
+                                >
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bouton de connexion -->
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-connect"
+                            id="btnLogin"
+                        >
+                            <span class="btn-spinner spinner spinner-sm"></span>
+                            <span class="btn-text" data-i18n="se_connecter"
+                                >Se connecter</span
+                            >
+                        </button>
+                    </form>
+
+                    <!-- Lien mot de passe oublié -->
+                    <div class="forgot-link">
+                        <a
+                            href="#"
+                            data-i18n="mdp_oublie"
+                            onclick="showForgotMsg(event)"
+                        >
+                            Mot de passe oublié ?
+                        </a>
+                    </div>
+
+                    <!-- Pied de la carte -->
+                    <div class="login-footer">
+                        <!-- Sélecteur de langue -->
+                        <div class="login-lang-toggle">
+                            <div class="lang-selector">
+                                <button
+                                    class="lang-btn active"
+                                    data-lang="fr"
+                                    onclick="switchLang('fr')"
+                                >
+                                    🇫🇷 Français
+                                </button>
+                                <button
+                                    class="lang-btn"
+                                    data-lang="en"
+                                    onclick="switchLang('en')"
+                                >
+                                    🇬🇧 English
+                                </button>
+                            </div>
+                        </div>
+
+                        <p
+                            style="
+                                margin-top: var(--space-4);
+                                font-size: var(--font-size-xs);
+                            "
+                        >
+                            &copy; 2024 OMUTASS. Tous droits réservés.<br />
+                            <span style="opacity: 0.6">Version 1.0.0</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scripts -->
+        <script src="assets/js/api.js"></script>
+        <script src="assets/js/utils.js"></script>
+
+        <script>
+            /* ============================================================
+     PAGE DE CONNEXION — Script
+     ============================================================ */
+
+            const lang = localStorage.getItem("omutass_lang") || "fr";
+
+            // Afficher le message de session expirée si nécessaire
+            const reason = new URLSearchParams(window.location.search).get(
+                "reason",
+            );
+            if (
+                reason === "session_expired" ||
+                new URLSearchParams(window.location.search).get("session") ===
+                    "expired"
+            ) {
+                document.getElementById("sessionMsg").style.display = "block";
+            }
+
+            // Toggle voir/masquer le mot de passe
+            document
+                .getElementById("togglePassword")
+                .addEventListener("click", function () {
+                    const input = document.getElementById("passwordInput");
+                    const isHidden = input.type === "password";
+                    input.type = isHidden ? "text" : "password";
+                    this.textContent = isHidden ? "🙈" : "👁️";
+                    this.title = isHidden
+                        ? "Masquer le mot de passe"
+                        : "Voir le mot de passe";
+                });
+
+            // Soumission du formulaire
+            document
+                .getElementById("loginForm")
+                .addEventListener("submit", async function (e) {
+                    e.preventDefault();
+
+                    const loginVal = document
+                        .getElementById("loginInput")
+                        .value.trim();
+                    const passVal =
+                        document.getElementById("passwordInput").value;
+                    const btn = document.getElementById("btnLogin");
+                    const errorDiv = document.getElementById("loginError");
+                    const errorMsg = document.getElementById("loginErrorMsg");
+
+                    // Masquer les erreurs précédentes
+                    errorDiv.classList.remove("visible");
+
+                    // Validation basique
+                    if (!loginVal || !passVal) {
+                        errorMsg.textContent =
+                            lang === "fr"
+                                ? "Veuillez remplir tous les champs."
+                                : "Please fill in all fields.";
+                        errorDiv.classList.add("visible");
+                        return;
+                    }
+
+                    // État chargement
+                    btn.classList.add("loading");
+                    btn.disabled = true;
+
+                    try {
+                        const resp = await api.post("/auth/login", {
+                            login: loginVal,
+                            motdepasse: passVal,
+                        });
+
+                        if (!resp || !resp.success) {
+                            throw {
+                                message:
+                                    resp?.message || "Identifiants incorrects.",
+                            };
+                        }
+
+                        // Stocker les données de session
+                        const { utilisateur, menus, permissions, token } =
+                            resp.data;
+                        if (utilisateur)
+                            sessionStorage.setItem(
+                                "omutass_user",
+                                JSON.stringify(utilisateur),
+                            );
+                        if (menus)
+                            sessionStorage.setItem(
+                                "omutass_menus",
+                                JSON.stringify(menus),
+                            );
+                        if (permissions)
+                            sessionStorage.setItem(
+                                "omutass_permissions",
+                                JSON.stringify(permissions),
+                            );
+                        if (token)
+                            sessionStorage.setItem("omutass_token", token);
+
+                        // Redirection selon le profil
+                        const role =
+                            utilisateur.profil || utilisateur.role || "";
+
+                        if (
+                            role === "admin_plateforme" ||
+                            role === "admin" ||
+                            role === "ADMIN"
+                        ) {
+                            window.location.href =
+                                "/public/pages/dashboard-admin.html";
+                        } else if (
+                            role === "representant" ||
+                            role === "REPRESENTANT"
+                        ) {
+                            window.location.href =
+                                "/public/pages/dashboard-org.html";
+                        } else if (
+                            role === "membre" ||
+                            role === "adherent" ||
+                            role === "MEMBRE"
+                        ) {
+                            window.location.href =
+                                "/public/pages/dashboard-membre.html";
+                        } else {
+                            window.location.href =
+                                "/public/pages/dashboard-admin.html";
+                        }
+                    } catch (err) {
+                        const msg =
+                            err?.data?.message ||
+                            err?.message ||
+                            (lang === "fr"
+                                ? "Identifiants incorrects ou erreur serveur."
+                                : "Invalid credentials or server error.");
+                        errorMsg.textContent = msg;
+                        errorDiv.classList.add("visible");
+                        // Secouer la carte
+                        const card = document.querySelector(".login-card");
+                        card.style.animation = "none";
+                        card.offsetHeight; // Forcer reflow
+                        card.style.animation = "shake 0.4s ease";
+                    } finally {
+                        btn.classList.remove("loading");
+                        btn.disabled = false;
+                    }
+                });
+
+            // Changement de langue
+            function switchLang(l) {
+                setLanguage(l);
+                document.querySelectorAll(".lang-btn").forEach((btn) => {
+                    btn.classList.toggle("active", btn.dataset.lang === l);
+                });
+                // Mettre à jour les textes bilingues simples
+                const frTexts = document.querySelectorAll("[data-i18n-fr]");
+                const enTexts = document.querySelectorAll("[data-i18n-en]");
+                frTexts.forEach(
+                    (el) => (el.style.display = l === "fr" ? "" : "none"),
+                );
+                enTexts.forEach(
+                    (el) => (el.style.display = l === "en" ? "" : "none"),
+                );
+            }
+
+            // Mot de passe oublié
+            function showForgotMsg(e) {
+                e.preventDefault();
+                showToast(
+                    lang === "fr"
+                        ? "Contactez votre administrateur pour réinitialiser votre mot de passe."
+                        : "Contact your administrator to reset your password.",
+                    "info",
+                    5000,
+                );
+            }
+
+            /* ---- Sélecteur de pays côté gauche ---- */
+            const LOGIN_COUNTRIES = {
+                mali: {
+                    tutelle:
+                        "Ministère de l'Administration Territoriale et de la Décentralisation (MATD)",
+                },
+                burkina: {
+                    tutelle:
+                        "Ministère de l'Administration Territoriale, de la Décentralisation et de la Cohésion Sociale (MATDCS)",
+                },
+                benin: {
+                    tutelle:
+                        "Ministère de l'Intérieur et de la Sécurité Publique (MISP)",
+                },
+                civ: {
+                    tutelle: "Ministère de l'Intérieur et de la Sécurité (MIS)",
+                },
+                nigeria: { tutelle: "Corporate Affairs Commission (CAC)" },
+                madagascar: {
+                    tutelle:
+                        "Ministère de l'Intérieur et de la Décentralisation (MID)",
+                },
+            };
+            const LOGIN_ORGS = {
+                mali: [
+                    {
+                        name: "Association des Femmes du Mali",
+                        type: "association",
+                        icon: "🤝",
+                    },
+                    {
+                        name: "Mutuelle de Santé Bamako",
+                        type: "mutuelle",
+                        icon: "🛡️",
+                    },
+                    {
+                        name: "ONG Aide Humanitaire Mali",
+                        type: "ong",
+                        icon: "🌍",
+                    },
+                    {
+                        name: "Association Sportive de Bamako",
+                        type: "association",
+                        icon: "🤝",
+                    },
+                ],
+                burkina: [
+                    {
+                        name: "Mutuelle des Travailleurs BF",
+                        type: "mutuelle",
+                        icon: "🛡️",
+                    },
+                    {
+                        name: "Association Culturelle Ouaga",
+                        type: "association",
+                        icon: "🤝",
+                    },
+                    {
+                        name: "ONG Développement Rural BF",
+                        type: "ong",
+                        icon: "🌍",
+                    },
+                ],
+                benin: [
+                    {
+                        name: "Association des Jeunes de Cotonou",
+                        type: "association",
+                        icon: "🤝",
+                    },
+                    {
+                        name: "Mutuelle Professionnelle Bénin",
+                        type: "mutuelle",
+                        icon: "🛡️",
+                    },
+                    { name: "ONG Santé pour Tous", type: "ong", icon: "🌍" },
+                ],
+                civ: [
+                    {
+                        name: "Mutuelle des Fonctionnaires CI",
+                        type: "mutuelle",
+                        icon: "🛡️",
+                    },
+                    {
+                        name: "Association Communautaire Abidjan",
+                        type: "association",
+                        icon: "🤝",
+                    },
+                    {
+                        name: "ONG Éducation Côte d'Ivoire",
+                        type: "ong",
+                        icon: "🌍",
+                    },
+                    {
+                        name: "Syndicat des Enseignants CI",
+                        type: "association",
+                        icon: "🤝",
+                    },
+                ],
+                nigeria: [
+                    {
+                        name: "Lagos Community Association",
+                        type: "association",
+                        icon: "🤝",
+                    },
+                    {
+                        name: "Nigeria Health Cooperative",
+                        type: "mutuelle",
+                        icon: "🛡️",
+                    },
+                    {
+                        name: "NGO Human Rights Nigeria",
+                        type: "ong",
+                        icon: "🌍",
+                    },
+                ],
+                madagascar: [
+                    {
+                        name: "Association Paysans Madagascar",
+                        type: "association",
+                        icon: "🤝",
+                    },
+                    {
+                        name: "Mutuelle Solidarité Tana",
+                        type: "mutuelle",
+                        icon: "🛡️",
+                    },
+                    { name: "ONG Environnement Mada", type: "ong", icon: "🌍" },
+                ],
+            };
+            const TYPE_LABELS = {
+                association: "Association",
+                mutuelle: "Mutuelle",
+                ong: "ONG",
+            };
+
+            function onLoginCountryChange() {
+                const key = document.getElementById("loginCountrySelect").value;
+                const tutelleEl = document.getElementById("loginTutelle");
+                const orgList = document.getElementById("loginOrgList");
+                const orgItems = document.getElementById("loginOrgItems");
+                if (!key) {
+                    tutelleEl.classList.remove("visible");
+                    orgList.classList.remove("visible");
+                    return;
+                }
+                // Tutelle
+                const c = LOGIN_COUNTRIES[key];
+                if (c) {
+                    document.getElementById("loginTutelleName").textContent =
+                        c.tutelle;
+                    tutelleEl.classList.add("visible");
+                }
+                // Organisations
+                const orgs = LOGIN_ORGS[key] || [];
+                orgItems.innerHTML = orgs
+                    .map(
+                        (o) =>
+                            `<div class="login-org-item">
+        <span class="loi-type">${o.icon}</span>
+        <span class="loi-name">${o.name}</span>
+        <span class="loi-badge">${TYPE_LABELS[o.type] || o.type}</span>
+      </div>`,
+                    )
+                    .join("");
+                orgList.classList.add("visible");
+                // Save country choice
+                localStorage.setItem("omutass_country", key);
+            }
+
+            // Restore country from localStorage
+            (function restoreCountry() {
+                const saved = localStorage.getItem("omutass_country");
+                if (saved) {
+                    const sel = document.getElementById("loginCountrySelect");
+                    if (sel) {
+                        sel.value = saved;
+                        onLoginCountryChange();
+                    }
+                }
+            })();
+
+            // Animation "shake" pour les erreurs
+            const style = document.createElement("style");
+            style.textContent = `
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+  `;
+            document.head.appendChild(style);
+
+            // Si déjà connecté, rediriger automatiquement
+            (async function checkAlreadyLoggedIn() {
+                try {
+                    const resp = await api.get("/auth/me");
+                    if (resp?.success && resp?.data?.utilisateur) {
+                        const user = resp.data.utilisateur;
+                        const role = user.profil || user.role || "";
+                        if (role === "admin_plateforme" || role === "admin") {
+                            window.location.href =
+                                "/public/pages/dashboard-admin.html";
+                        } else if (role === "representant") {
+                            window.location.href =
+                                "/public/pages/dashboard-org.html";
+                        } else {
+                            window.location.href =
+                                "/public/pages/dashboard-membre.html";
+                        }
+                    }
+                } catch {
+                    // Pas connecté, rester sur la page login
+                }
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Détail Organisation (GPOEC06)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <!-- En-tête détail organisation -->
+      <div class="detail-header" id="orgDetailHeader">
+        <div class="member-avatar member-avatar-lg" id="orgLogo">🏢</div>
+        <div class="detail-header-info">
+          <h2 id="orgName">Chargement...</h2>
+          <div class="detail-header-meta" id="orgMeta">
+            <div class="spinner"></div>
+          </div>
+        </div>
+        <div class="detail-header-actions" id="orgActions">
+          <!-- Actions injectées dynamiquement -->
+        </div>
+      </div>
+
+      <!-- Onglets -->
+      <div class="tabs">
+        <div class="tab-nav" id="orgTabs">
+          <button class="tab-btn active" onclick="switchTab('info')">📋 Informations</button>
+          <button class="tab-btn" onclick="switchTab('membres')">👥 Membres</button>
+          <button class="tab-btn" onclick="switchTab('cotisations')">💰 Cotisations</button>
+          <button class="tab-btn" onclick="switchTab('decaissements')">📤 Décaissements</button>
+          <button class="tab-btn" onclick="switchTab('opportunites')">🔍 Opportunités</button>
+          <button class="tab-btn" onclick="switchTab('parametres')">⚙️ Paramètres</button>
+        </div>
+
+        <!-- Onglet Informations -->
+        <div class="tab-panel active" id="tab-info">
+          <div class="d-flex gap-6" style="align-items:flex-start">
+            <!-- Infos générales -->
+            <div class="card" style="flex:1.5">
+              <div class="card-header">
+                <h4 class="card-title">📋 Informations générales</h4>
+                <button class="btn btn-sm btn-outline-secondary" onclick="activerEdition()">✏️ Modifier</button>
+              </div>
+              <div class="card-body" id="infoGenContainer">
+                <div class="info-block" id="infoBlock">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+            </div>
+            <!-- Stats rapides -->
+            <div style="flex:1">
+              <div class="card mb-4">
+                <div class="card-header"><h4 class="card-title">📊 Statistiques</h4></div>
+                <div class="card-body" id="statsContainer">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h4 class="card-title">📍 Adresse</h4></div>
+                <div class="card-body" id="adresseContainer">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglet Membres -->
+        <div class="tab-panel" id="tab-membres">
+          <div class="flex-between mb-4">
+            <h3 class="section-title">👥 Membres de l'organisation</h3>
+            <a href="membres.html" class="btn btn-primary">Gérer les membres</a>
+          </div>
+          <div class="card">
+            <div class="card-body p-0" id="orgMembresContainer">
+              <div class="empty-state"><p>Cliquez sur l'onglet pour charger</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglet Cotisations -->
+        <div class="tab-panel" id="tab-cotisations">
+          <div class="flex-between mb-4">
+            <h3 class="section-title">💰 Cotisations</h3>
+            <a href="cotisations.html" class="btn btn-primary">Gérer les cotisations</a>
+          </div>
+          <div class="card">
+            <div class="card-body p-0" id="orgCotisationsContainer">
+              <div class="empty-state"><p>Cliquez sur l'onglet pour charger</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglet Décaissements -->
+        <div class="tab-panel" id="tab-decaissements">
+          <div class="flex-between mb-4">
+            <h3 class="section-title">📤 Décaissements</h3>
+            <a href="decaissements.html" class="btn btn-primary">Gérer les décaissements</a>
+          </div>
+          <div class="card">
+            <div class="card-body p-0" id="orgDecaisContainer">
+              <div class="empty-state"><p>Cliquez sur l'onglet pour charger</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglet Opportunités -->
+        <div class="tab-panel" id="tab-opportunites">
+          <div class="flex-between mb-4">
+            <h3 class="section-title">🔍 Opportunités publiées</h3>
+            <a href="opportunites.html" class="btn btn-primary">Gérer les opportunités</a>
+          </div>
+          <div class="card">
+            <div class="card-body p-0" id="orgOppContainer">
+              <div class="empty-state"><p>Cliquez sur l'onglet pour charger</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglet Paramètres -->
+        <div class="tab-panel" id="tab-parametres">
+          <div class="card">
+            <div class="card-header"><h4 class="card-title">⚙️ Paramètres de l'organisation</h4></div>
+            <div class="card-body">
+              <form id="orgParamForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Devise par défaut</label>
+                    <select name="devise" class="form-control">
+                      <option value="XOF">Franc CFA (XOF)</option>
+                      <option value="XAF">Franc CFA (XAF)</option>
+                      <option value="NGN">Naira (NGN)</option>
+                      <option value="MGA">Ariary (MGA)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Délai pénalité cotisation (jours)</label>
+                    <input type="number" name="delai_penalite" class="form-control" value="30" min="1">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Montant pénalité</label>
+                    <input type="number" name="montant_penalite" class="form-control" placeholder="Ex: 500">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Type pénalité</label>
+                    <select name="type_penalite" class="form-control">
+                      <option value="fixe">Montant fixe</option>
+                      <option value="pourcentage">Pourcentage (%)</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="sauvegarderParametres()">💾 Sauvegarder</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal édition organisation -->
+<div class="modal-overlay" id="modalEditOrg">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h4 class="modal-title">✏️ Modifier l'organisation</h4>
+      <button class="modal-close" data-modal-close="modalEditOrg">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="editOrgForm" novalidate>
+        <input type="hidden" name="code" id="editOrgCode">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nom <span class="required">*</span></label>
+            <input type="text" name="nom" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sigle</label>
+            <input type="text" name="sigle" class="form-control">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Type <span class="required">*</span></label>
+            <select name="type_code" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="association">Association</option>
+              <option value="mutuelle">Mutuelle</option>
+              <option value="ong">ONG</option>
+              <option value="cooperative">Coopérative</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catégorie <span class="required">*</span></label>
+            <select name="categorie_code" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="entraide">Entraide sociale</option>
+              <option value="finance">Microfinance</option>
+              <option value="sante">Santé</option>
+              <option value="education">Éducation</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Téléphone</label>
+            <input type="tel" name="telephone" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">N° Récépissé</label>
+            <input type="text" name="num_recepisse" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Site web</label>
+            <input type="url" name="site_web" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="3"></textarea>
+        </div>
+        <!-- Adresse cascade -->
+        <div class="section-divider"></div>
+        <div class="section-title">📍 Adresse</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Pays <span class="required">*</span></label>
+            <select name="pays_code" id="editPays" class="form-control" required onchange="onPaysChange()">
+              <option value="">— Sélectionner —</option>
+              <option value="ML">🇲🇱 Mali</option>
+              <option value="BF">🇧🇫 Burkina Faso</option>
+              <option value="BJ">🇧🇯 Bénin</option>
+              <option value="CI">🇨🇮 Côte d'Ivoire</option>
+              <option value="NG">🇳🇬 Nigeria</option>
+              <option value="MG">🇲🇬 Madagascar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Région</label>
+            <select name="region_code" id="editRegion" class="form-control">
+              <option value="">— Choisir un pays —</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Ville</label>
+            <input type="text" name="ville" class="form-control" placeholder="Ville">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quartier</label>
+            <input type="text" name="quartier" class="form-control" placeholder="Quartier / District">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rue / Avenue</label>
+          <input type="text" name="rue" class="form-control" placeholder="Rue, avenue, n° de porte...">
+        </div>
+        <!-- Upload logo -->
+        <div class="section-divider"></div>
+        <div class="form-group">
+          <label class="form-label">Logo de l'organisation</label>
+          <div class="file-upload-zone" onclick="document.getElementById('logoUpload').click()">
+            <input type="file" id="logoUpload" name="logo" accept="image/*" onchange="previewLogo(this)">
+            <div class="upload-icon">📷</div>
+            <p>Cliquez ou glissez votre logo ici<br><small>PNG, JPG — max 2Mo</small></p>
+          </div>
+          <img id="logoPreview" src="" alt="Aperçu logo" style="display:none;width:80px;height:80px;object-fit:contain;margin-top:8px;border-radius:8px;">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalEditOrg">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEditOrg()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/organisations.js"></script>
+<script>
+const orgCode = getUrlParam('code');
+let orgData   = null;
+let activeTab = 'info';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  if (!orgCode) {
+    showToast('Code organisation manquant.', 'error');
+    return;
+  }
+  await loadOrgDetail();
+});
+
+async function loadOrgDetail() {
+  try {
+    const resp = await api.get(`/organisations/${orgCode}`);
+    if (!resp?.success) return;
+    orgData = resp.data;
+    renderHeader(orgData);
+    renderInfo(orgData);
+    renderStats(orgData);
+    renderAdresse(orgData);
+  } catch {
+    renderDemoOrg();
+  }
+}
+
+function renderHeader(org) {
+  document.title = `OMUTASS — ${org.nom}`;
+  document.getElementById('orgName').textContent = org.nom || '—';
+  document.getElementById('orgMeta').innerHTML = `
+    <span class="badge badge-primary">${org.type_libelle || org.type || '—'}</span>
+    <span class="badge badge-secondary">${org.categorie_libelle || org.categorie || '—'}</span>
+    <span class="meta-item">🌍 ${org.pays_libelle || org.pays || '—'}</span>
+    ${org.num_recepisse ? `<span class="meta-item">📄 ${org.num_recepisse}</span>` : ''}
+    <span class="badge ${org.statut === 'actif' ? 'badge-success' : 'badge-warning'}">${org.statut || '—'}</span>
+  `;
+  document.getElementById('orgActions').innerHTML = `
+    <button class="btn btn-outline-secondary btn-sm" onclick="activerEdition()">✏️ Modifier</button>
+    ${org.statut === 'en_attente' ? `
+      <button class="btn btn-success btn-sm" onclick="validerOrg('valider')">✅ Valider</button>
+      <button class="btn btn-danger btn-sm" onclick="validerOrg('rejeter')">❌ Rejeter</button>
+    ` : ''}
+    <a href="membres.html?org=${orgCode}" class="btn btn-primary btn-sm">👥 Membres</a>
+  `;
+}
+
+function renderInfo(org) {
+  document.getElementById('infoBlock').innerHTML = `
+    <div class="info-row"><div class="info-label">Nom complet</div><div class="info-value fw-medium">${org.nom || '—'}</div></div>
+    <div class="info-row"><div class="info-label">Sigle</div><div class="info-value">${org.sigle || '—'}</div></div>
+    <div class="info-row"><div class="info-label">Type</div><div class="info-value">${org.type_libelle || '—'}</div></div>
+    <div class="info-row"><div class="info-label">Catégorie</div><div class="info-value">${org.categorie_libelle || '—'}</div></div>
+    <div class="info-row"><div class="info-label">Secteur</div><div class="info-value">${org.secteur_libelle || '—'}</div></div>
+    <div class="info-row"><div class="info-label">N° Récépissé</div><div class="info-value">${org.num_recepisse || '—'}</div></div>
+    <div class="info-row"><div class="info-label">N° Fiscal</div><div class="info-value">${org.num_fiscal || '—'}</div></div>
+    <div class="info-row"><div class="info-label">Téléphone</div><div class="info-value">${formatPhone(org.telephone)}</div></div>
+    <div class="info-row"><div class="info-label">Email</div><div class="info-value">${org.email || '—'}</div></div>
+    <div class="info-row"><div class="info-label">Site web</div><div class="info-value">${org.site_web ? `<a href="${org.site_web}" target="_blank">${org.site_web}</a>` : '—'}</div></div>
+    <div class="info-row"><div class="info-label">Date création</div><div class="info-value">${formatDate(org.date_creation)}</div></div>
+    ${org.description ? `<div class="info-row"><div class="info-label">Description</div><div class="info-value">${org.description}</div></div>` : ''}
+  `;
+}
+
+function renderStats(org) {
+  document.getElementById('statsContainer').innerHTML = `
+    <div class="d-flex gap-4 flex-wrap">
+      <div style="text-align:center;flex:1">
+        <div style="font-size:2rem;font-weight:700;color:var(--color-primary-dark)">${(org.nb_membres || 0).toLocaleString()}</div>
+        <div class="text-sm text-muted">Membres</div>
+      </div>
+      <div style="text-align:center;flex:1">
+        <div style="font-size:2rem;font-weight:700;color:var(--color-success)">${formatCurrency(org.total_cotisations || 0, 'XOF')}</div>
+        <div class="text-sm text-muted">Cotisations</div>
+      </div>
+      <div style="text-align:center;flex:1">
+        <div style="font-size:2rem;font-weight:700;color:var(--color-warning)">${formatCurrency(org.total_decaissements || 0, 'XOF')}</div>
+        <div class="text-sm text-muted">Décaissements</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdresse(org) {
+  document.getElementById('adresseContainer').innerHTML = `
+    <div class="info-block">
+      <div class="info-row"><div class="info-label">Pays</div><div class="info-value">${org.pays_libelle || '—'}</div></div>
+      <div class="info-row"><div class="info-label">Région</div><div class="info-value">${org.region_libelle || '—'}</div></div>
+      <div class="info-row"><div class="info-label">Ville</div><div class="info-value">${org.ville || '—'}</div></div>
+      <div class="info-row"><div class="info-label">Quartier</div><div class="info-value">${org.quartier || '—'}</div></div>
+      <div class="info-row"><div class="info-label">Rue</div><div class="info-value">${org.rue || '—'}</div></div>
+    </div>
+  `;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b => { if (b.getAttribute('onclick')?.includes(tab)) b.classList.add('active'); });
+
+  // Charger les données de l'onglet
+  if (tab === 'membres') loadOrgMembres();
+  if (tab === 'cotisations') loadOrgCotisations();
+  if (tab === 'decaissements') loadOrgDecaissements();
+  if (tab === 'opportunites') loadOrgOpportunites();
+}
+
+async function loadOrgMembres() {
+  try {
+    const resp = await api.get('/membres', { organisation: orgCode, per_page: 10 });
+    const membres = resp?.data?.items || resp?.data || [];
+    document.getElementById('orgMembresContainer').innerHTML = membres.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Membre</th><th>Téléphone</th><th>Statut</th></tr></thead>
+      <tbody>${membres.map(m => `<tr><td>${m.prenom} ${m.nom}</td><td>${formatPhone(m.telephone)}</td><td><span class="badge ${m.statut==='actif'?'badge-success':'badge-warning'}">${m.statut}</span></td></tr>`).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">👥</div><h3>Aucun membre</h3></div>`;
+  } catch { document.getElementById('orgMembresContainer').innerHTML = '<div class="empty-state"><h3>Erreur de chargement</h3></div>'; }
+}
+
+async function loadOrgCotisations() {
+  try {
+    const resp = await api.get('/cotisations', { organisation: orgCode });
+    const items = resp?.data?.items || resp?.data || [];
+    document.getElementById('orgCotisationsContainer').innerHTML = items.length ? `
+      <div class="table-wrapper"><table class="table"><thead><tr><th>Cotisation</th><th>Montant</th><th>Statut</th></tr></thead>
+      <tbody>${items.map(c => `<tr><td>${c.libelle || c.nom}</td><td>${formatCurrency(c.montant, 'XOF')}</td><td><span class="badge badge-primary">${c.statut}</span></td></tr>`).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">💰</div><h3>Aucune cotisation</h3></div>`;
+  } catch {}
+}
+
+async function loadOrgDecaissements() {
+  try {
+    const resp = await api.get('/decaissements', { organisation: orgCode });
+    const items = resp?.data?.items || resp?.data || [];
+    document.getElementById('orgDecaisContainer').innerHTML = items.length ? `
+      <div class="table-wrapper"><table class="table"><thead><tr><th>Objet</th><th>Montant</th><th>Statut</th></tr></thead>
+      <tbody>${items.map(d => `<tr><td>${d.objet}</td><td>${formatCurrency(d.montant, 'XOF')}</td><td><span class="badge badge-warning">${d.statut}</span></td></tr>`).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">📤</div><h3>Aucun décaissement</h3></div>`;
+  } catch {}
+}
+
+async function loadOrgOpportunites() {
+  try {
+    const resp = await api.get('/opportunites', { organisation: orgCode });
+    const items = resp?.data?.items || resp?.data || [];
+    document.getElementById('orgOppContainer').innerHTML = items.length ? `
+      <div class="table-wrapper"><table class="table"><thead><tr><th>Titre</th><th>Type</th><th>Date limite</th><th>Statut</th></tr></thead>
+      <tbody>${items.map(o => `<tr><td>${o.titre}</td><td>${o.type_libelle||'—'}</td><td>${formatDate(o.date_limite)}</td><td><span class="badge badge-success">${o.statut}</span></td></tr>`).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Aucune opportunité</h3></div>`;
+  } catch {}
+}
+
+function activerEdition() {
+  if (orgData) fillForm('editOrgForm', orgData);
+  document.getElementById('editOrgCode').value = orgCode;
+  showModal('modalEditOrg');
+}
+
+async function saveEditOrg() {
+  if (!validateForm('editOrgForm')) return;
+  const data = getFormData('editOrgForm');
+  try {
+    await api.put(`/organisations/${orgCode}`, data);
+    hideModal('modalEditOrg');
+    showToast('Organisation modifiée !', 'success');
+    await loadOrgDetail();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function validerOrg(decision) {
+  const obs = decision === 'rejeter' ? prompt('Motif de rejet (obligatoire) :') : '';
+  if (decision === 'rejeter' && !obs) return;
+  try {
+    await api.put(`/organisations/${orgCode}/statut`, { statut: decision, observation: obs });
+    showToast(decision === 'valider' ? 'Organisation validée !' : 'Organisation rejetée.', 'success');
+    await loadOrgDetail();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function sauvegarderParametres() {
+  const data = getFormData('orgParamForm');
+  try {
+    await api.put(`/organisations/${orgCode}/parametres`, data);
+    showToast('Paramètres sauvegardés !', 'success');
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function previewLogo(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('logoPreview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function onPaysChange() {
+  const pays = document.getElementById('editPays').value;
+  const regionSelect = document.getElementById('editRegion');
+  regionSelect.innerHTML = '<option value="">— Chargement... —</option>';
+  if (!pays) { regionSelect.innerHTML = '<option value="">— Choisir un pays d\'abord —</option>'; return; }
+  api.get('/reference/regions', { pays })
+    .then(resp => {
+      const regions = resp?.data || [];
+      regionSelect.innerHTML = `<option value="">— Sélectionner —</option>` +
+        regions.map(r => `<option value="${r.code}">${r.libelle}</option>`).join('');
+    })
+    .catch(() => { regionSelect.innerHTML = '<option value="">— Erreur —</option>'; });
+}
+
+function renderDemoOrg() {
+  orgData = { code: orgCode, nom: 'Association Demo', sigle: 'DEMO', type_libelle: 'Association', categorie_libelle: 'Entraide', statut: 'actif', pays_libelle: 'Mali', telephone: '+22376543210', nb_membres: 45 };
+  renderHeader(orgData);
+  renderInfo(orgData);
+  renderStats(orgData);
+  renderAdresse(orgData);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Mon espace membre</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <div class="flex-between mb-6">
+        <div>
+          <h1 class="page-title" id="memberWelcome">👋 Bienvenue</h1>
+          <p class="text-muted" id="memberOrg">—</p>
+        </div>
+        <a href="profil.html" class="btn btn-outline-secondary btn-sm">👤 Mon profil</a>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="stats-grid" id="memberKpis">
+        <div class="kpi-card blue skeleton" style="min-height:100px"></div>
+        <div class="kpi-card green skeleton" style="min-height:100px"></div>
+        <div class="kpi-card orange skeleton" style="min-height:100px"></div>
+        <div class="kpi-card info skeleton" style="min-height:100px"></div>
+      </div>
+
+      <!-- Mes cotisations + Opportunités -->
+      <div class="d-flex gap-6 mb-6" style="align-items:flex-start">
+        <div class="card" style="flex:1.3">
+          <div class="card-header">
+            <h4 class="card-title">💰 Mes cotisations récentes</h4>
+            <a href="cotisations.html" class="btn btn-sm btn-outline-primary">Tout voir</a>
+          </div>
+          <div class="card-body p-0" id="memCotisationsContainer">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="card-header">
+            <h4 class="card-title">🔍 Opportunités actives</h4>
+            <a href="opportunites.html" class="btn btn-sm btn-outline-primary">Explorer</a>
+          </div>
+          <div class="card-body p-0" id="memOppContainer">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications + Demandes -->
+      <div class="d-flex gap-6" style="align-items:flex-start">
+        <div class="card" style="flex:1">
+          <div class="card-header">
+            <h4 class="card-title">🔔 Mes notifications</h4>
+            <a href="messagerie.html" class="btn btn-sm btn-outline-primary">Messagerie</a>
+          </div>
+          <div class="card-body" id="memNotifsContainer">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="card-header">
+            <h4 class="card-title">📤 Mes demandes de décaissement</h4>
+            <a href="decaissements.html" class="btn btn-sm btn-outline-primary">Tout voir</a>
+          </div>
+          <div class="card-body p-0" id="memDecaisContainer">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  const user = getUser();
+  if (user) {
+    document.getElementById('memberWelcome').textContent = `👋 Bonjour, ${user.prenom || 'Membre'} !`;
+    document.getElementById('memberOrg').textContent = user.organisation_nom || '';
+  }
+  await loadMemberDashboard();
+});
+
+async function loadMemberDashboard() {
+  const user = getUser();
+  const memCode = user?.membre_code || user?.code;
+
+  // KPI fictifs — l'API peut retourner les vraies valeurs
+  document.getElementById('memberKpis').innerHTML = `
+    <div class="kpi-card blue"><div class="kpi-icon">💰</div><div class="kpi-body"><div class="kpi-label">Cotisations payées</div><div class="kpi-value" id="kpiCotPay">—</div></div></div>
+    <div class="kpi-card green"><div class="kpi-icon">✅</div><div class="kpi-body"><div class="kpi-label">Statut cotisation</div><div class="kpi-value" id="kpiStatut">—</div></div></div>
+    <div class="kpi-card orange"><div class="kpi-icon">📤</div><div class="kpi-body"><div class="kpi-label">Demandes en cours</div><div class="kpi-value" id="kpiDemandes">—</div></div></div>
+    <div class="kpi-card info"><div class="kpi-icon">🔍</div><div class="kpi-body"><div class="kpi-label">Opportunités ouvertes</div><div class="kpi-value" id="kpiOpp">—</div></div></div>
+  `;
+
+  // Charger les données en parallèle
+  await Promise.allSettled([
+    loadMesCotisations(),
+    loadOpportunitesActives(),
+    loadMesNotifications(),
+    loadMesDecaissements(),
+  ]);
+}
+
+async function loadMesCotisations() {
+  try {
+    const resp = await api.get('/cotisations', { membre: getUser()?.code || '' });
+    const items = resp?.data?.items || resp?.data || [];
+    const kpiEl = document.getElementById('kpiCotPay');
+    if (kpiEl) kpiEl.textContent = items.filter(c => c.statut === 'paye').length;
+    const statusEl = document.getElementById('kpiStatut');
+    if (statusEl) statusEl.innerHTML = items.some(c => c.statut === 'impaye') ? '<span class="text-danger">⚠️ En retard</span>' : '<span class="text-success">✅ À jour</span>';
+
+    document.getElementById('memCotisationsContainer').innerHTML = items.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Cotisation</th><th>Montant</th><th>Date</th><th>Statut</th></tr></thead>
+      <tbody>${items.slice(0,5).map(c => `<tr>
+        <td class="text-sm fw-medium">${c.libelle||c.nom}</td>
+        <td class="text-sm">${formatCurrency(c.montant_du||c.montant,'XOF')}</td>
+        <td class="text-sm text-muted">${formatDate(c.date_paiement||c.date_echeance)}</td>
+        <td><span class="badge ${c.statut==='paye'?'badge-success':c.statut==='impaye'?'badge-danger':'badge-warning'}">${c.statut}</span></td>
+      </tr>`).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">💰</div><h3>Aucune cotisation</h3></div>`;
+  } catch {
+    document.getElementById('kpiCotPay').textContent = '—';
+    document.getElementById('memCotisationsContainer').innerHTML = `<div class="empty-state"><div class="empty-icon">💰</div><h3>Aucune cotisation</h3></div>`;
+  }
+}
+
+async function loadOpportunitesActives() {
+  try {
+    const resp = await api.get('/opportunites', { statut: 'ouvert', per_page: 5 });
+    const items = resp?.data?.items || resp?.data || [];
+    const kpiEl = document.getElementById('kpiOpp');
+    if (kpiEl) kpiEl.textContent = resp?.data?.pagination?.total || items.length;
+
+    document.getElementById('memOppContainer').innerHTML = items.length ? `
+      <div style="padding:0">
+        ${items.map(o => `
+          <div style="padding:12px 16px;border-bottom:1px solid var(--color-gray-100);cursor:pointer" onclick="window.location.href='opportunites.html'">
+            <div class="text-sm fw-medium">${o.titre}</div>
+            <div class="d-flex gap-2 mt-1">
+              <span class="text-xs text-muted">${o.organisation_nom||'—'}</span>
+              ${o.date_limite ? `<span class="text-xs text-muted">⏰ ${formatDate(o.date_limite)}</span>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Aucune opportunité</h3></div>`;
+  } catch {
+    document.getElementById('kpiOpp').textContent = '0';
+    document.getElementById('memOppContainer').innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Aucune opportunité</h3></div>`;
+  }
+}
+
+async function loadMesNotifications() {
+  try {
+    const resp = await api.get('/notifications');
+    const items = resp?.data?.items || resp?.data || [];
+    document.getElementById('memNotifsContainer').innerHTML = items.length ? `
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${items.slice(0,5).map(n => `
+          <div class="alert alert-${n.type||'info'}" style="margin:0;padding:10px 14px">
+            <span class="alert-icon">${n.type==='success'?'✅':n.type==='warning'?'⚠️':'ℹ️'}</span>
+            <div>
+              ${n.titre ? `<div style="font-size:12px;font-weight:600">${n.titre}</div>` : ''}
+              <div style="font-size:12px">${n.message}</div>
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:2px">${timeAgo(n.date)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : `<div class="empty-state"><div class="empty-icon">🔔</div><h3>Aucune notification</h3></div>`;
+  } catch {
+    document.getElementById('memNotifsContainer').innerHTML = `<div class="empty-state"><div class="empty-icon">🔔</div><h3>Aucune notification</h3></div>`;
+  }
+}
+
+async function loadMesDecaissements() {
+  try {
+    const resp = await api.get('/decaissements', { membre: getUser()?.code || '', per_page: 5 });
+    const items = resp?.data?.items || resp?.data || [];
+    const kpiEl = document.getElementById('kpiDemandes');
+    if (kpiEl) kpiEl.textContent = items.filter(d => d.statut === 'en_attente').length;
+
+    const badgeMap = { en_attente: 'badge-warning', valide: 'badge-success', rejete: 'badge-danger', effectue: 'badge-info' };
+    document.getElementById('memDecaisContainer').innerHTML = items.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Objet</th><th>Montant</th><th>Statut</th></tr></thead>
+      <tbody>${items.map(d => `<tr>
+        <td class="text-sm">${d.objet}</td>
+        <td class="text-sm">${formatCurrency(d.montant,'XOF')}</td>
+        <td><span class="badge ${badgeMap[d.statut]||'badge-secondary'}">${d.statut}</span></td>
+      </tr>`).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">📤</div><h3>Aucune demande</h3></div>`;
+  } catch {
+    document.getElementById('kpiDemandes').textContent = '0';
+    document.getElementById('memDecaisContainer').innerHTML = `<div class="empty-state"><div class="empty-icon">📤</div><h3>Aucune demande</h3></div>`;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Opportunités (GPOEC13)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .opp-card { background: var(--color-white); border: 1px solid var(--color-gray-200); border-radius: var(--radius-lg); padding: var(--space-5); transition: var(--transition); }
+    .opp-card:hover { box-shadow: var(--shadow-md); border-color: var(--color-primary-light); transform: translateY(-2px); }
+    .opp-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-3); }
+    .opp-card-body { font-size: var(--font-size-sm); color: var(--color-gray-600); margin-bottom: var(--space-4); line-height: 1.6; }
+    .opp-card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: var(--space-3); border-top: 1px solid var(--color-gray-100); }
+    .opp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-5); }
+    .opp-meta { display: flex; gap: var(--space-3); flex-wrap: wrap; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <div class="flex-between mb-6">
+        <h1 class="page-title">🔍 Opportunités</h1>
+        <div class="d-flex gap-2">
+          <!-- Affiché si représentant ou admin -->
+          <button class="btn btn-primary" data-role="representant,admin,admin_plateforme" onclick="showModal('modalNewOpp')">➕ Publier une opportunité</button>
+        </div>
+      </div>
+
+      <!-- Filtres -->
+      <div class="card mb-5">
+        <div class="card-body">
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchOpp" class="form-control" placeholder="Mots-clés, titre, organisation..."
+                oninput="debounce(loadOpportunites, 400)()">
+            </div>
+            <div class="filter-group">
+              <select id="filterPays" class="form-control" onchange="loadOpportunites()">
+                <option value="">🌍 Tous pays</option>
+                <option value="ML">🇲🇱 Mali</option>
+                <option value="BF">🇧🇫 Burkina Faso</option>
+                <option value="BJ">🇧🇯 Bénin</option>
+                <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                <option value="NG">🇳🇬 Nigeria</option>
+                <option value="MG">🇲🇬 Madagascar</option>
+              </select>
+              <select id="filterType" class="form-control" onchange="loadOpportunites()">
+                <option value="">📂 Tous types</option>
+                <option value="emploi">Emploi</option>
+                <option value="formation">Formation</option>
+                <option value="financement">Financement</option>
+                <option value="marche">Marché/Appel d'offres</option>
+                <option value="stage">Stage</option>
+                <option value="autre">Autre</option>
+              </select>
+              <select id="filterStatut" class="form-control" onchange="loadOpportunites()">
+                <option value="ouvert">🟢 Ouvertes</option>
+                <option value="">Toutes</option>
+                <option value="ferme">Fermées</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compteur et résultats -->
+      <div class="flex-between mb-4">
+        <span class="text-muted text-sm" id="oppCount"></span>
+        <span class="text-muted text-sm" id="oppNote">Les opportunités publiées par les organisations partenaires</span>
+      </div>
+
+      <!-- Grille des opportunités -->
+      <div id="oppGrid">
+        <div class="empty-state"><div class="spinner spinner-lg"></div></div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="d-flex justify-between align-center mt-6" id="oppPagination" style="display:none!important">
+        <span class="pagination-info" id="oppPagInfo"></span>
+        <div id="oppPagBtns"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Publier Opportunité -->
+<div class="modal-overlay" id="modalNewOpp">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4 class="modal-title">➕ Publier une opportunité</h4>
+      <button class="modal-close" data-modal-close="modalNewOpp">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="oppForm" novalidate>
+        <input type="hidden" name="code" id="oppCode">
+        <div class="form-group">
+          <label class="form-label">Titre <span class="required">*</span></label>
+          <input type="text" name="titre" class="form-control" placeholder="Intitulé de l'opportunité" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Type <span class="required">*</span></label>
+            <select name="type_code" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="emploi">Emploi</option>
+              <option value="formation">Formation</option>
+              <option value="financement">Financement</option>
+              <option value="marche">Marché / Appel d'offres</option>
+              <option value="stage">Stage</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Domaine</label>
+            <select name="domaine" class="form-control">
+              <option value="">— Choisir —</option>
+              <option value="agriculture">Agriculture</option>
+              <option value="sante">Santé</option>
+              <option value="education">Éducation</option>
+              <option value="commerce">Commerce</option>
+              <option value="technologie">Technologie</option>
+              <option value="artisanat">Artisanat</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Pays <span class="required">*</span></label>
+            <select name="pays_code" class="form-control" required>
+              <option value="">— Sélectionner —</option>
+              <option value="ML">🇲🇱 Mali</option>
+              <option value="BF">🇧🇫 Burkina Faso</option>
+              <option value="BJ">🇧🇯 Bénin</option>
+              <option value="CI">🇨🇮 Côte d'Ivoire</option>
+              <option value="NG">🇳🇬 Nigeria</option>
+              <option value="MG">🇲🇬 Madagascar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ville / Lieu</label>
+            <input type="text" name="lieu" class="form-control" placeholder="Bamako, Ouagadougou...">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date limite de candidature</label>
+            <input type="date" name="date_limite" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Statut</label>
+            <select name="statut" class="form-control">
+              <option value="ouvert">🟢 Ouvert</option>
+              <option value="ferme">🔴 Fermé</option>
+              <option value="brouillon">📝 Brouillon</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description complète <span class="required">*</span></label>
+          <textarea name="description" class="form-control" rows="5"
+            placeholder="Description détaillée, exigences, comment postuler..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact</label>
+          <input type="text" name="contact" class="form-control" placeholder="Email ou téléphone de contact">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalNewOpp">Annuler</button>
+      <button class="btn btn-primary" onclick="saveOpportunite()">📢 Publier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Postuler -->
+<div class="modal-overlay" id="modalPostuler">
+  <div class="modal">
+    <div class="modal-header">
+      <h4 class="modal-title">📝 Postuler à l'opportunité</h4>
+      <button class="modal-close" data-modal-close="modalPostuler">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-info mb-4" id="postulerOppInfo">
+        <span class="alert-icon">ℹ️</span><div>Opportunité sélectionnée</div>
+      </div>
+      <form id="postulerForm" novalidate>
+        <input type="hidden" name="opportunite_code" id="postulerCode">
+        <div class="form-group">
+          <label class="form-label">Message de motivation <span class="required">*</span></label>
+          <textarea name="message" class="form-control" rows="5" required
+            placeholder="Présentez-vous et expliquez pourquoi vous postulez..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CV / Document de candidature</label>
+          <div class="file-upload-zone" onclick="document.getElementById('cvFile').click()">
+            <input type="file" id="cvFile" name="document" accept=".pdf,.doc,.docx">
+            <div class="upload-icon">📄</div>
+            <p>Joindre votre CV ou dossier (PDF, DOC)</p>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalPostuler">Annuler</button>
+      <button class="btn btn-primary" onclick="submitCandidature()">📤 Soumettre ma candidature</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/opportunites.js"></script>
+<script>
+let currentPage = 1;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadOpportunites();
+});
+
+async function loadOpportunites(page) {
+  page = page || 1;
+  currentPage = page;
+
+  const search = document.getElementById('searchOpp').value.trim();
+  const pays   = document.getElementById('filterPays').value;
+  const type   = document.getElementById('filterType').value;
+  const statut = document.getElementById('filterStatut').value;
+
+  try {
+    const resp = await api.get('/opportunites', { page, per_page: 12, search, pays, type: type, statut });
+    const items = resp?.data?.items || resp?.data || [];
+    const pag   = resp?.data?.pagination || { current_page: 1, total_pages: 1, total: items.length };
+
+    document.getElementById('oppCount').textContent = `${pag.total || items.length} opportunité(s)`;
+    renderOppGrid(items);
+
+    const pagEl = document.getElementById('oppPagination');
+    if (pag.total_pages > 1) {
+      pagEl.style.display = 'flex';
+      document.getElementById('oppPagInfo').textContent = `Page ${pag.current_page}/${pag.total_pages}`;
+      const btns = document.getElementById('oppPagBtns');
+      btns.innerHTML = '';
+      btns.appendChild(paginate(pag.current_page, pag.total_pages, loadOpportunites));
+    }
+  } catch { renderDemoOpp(); }
+}
+
+function renderOppGrid(opps) {
+  const container = document.getElementById('oppGrid');
+  if (!opps.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Aucune opportunité trouvée</h3><p>Essayez de modifier vos critères de recherche.</p></div>`;
+    return;
+  }
+
+  const flags = { ML:'🇲🇱', BF:'🇧🇫', BJ:'🇧🇯', CI:'🇨🇮', NG:'🇳🇬', MG:'🇲🇬' };
+  const typeIcons = { emploi: '💼', formation: '🎓', financement: '💰', marche: '📋', stage: '🏢', autre: '📌' };
+  const badgeMap = { ouvert: 'badge-success', ferme: 'badge-secondary', brouillon: 'badge-warning' };
+
+  container.innerHTML = `
+    <div class="opp-grid">
+      ${opps.map(o => `
+        <div class="opp-card">
+          <div class="opp-card-header">
+            <div style="flex:1;min-width:0">
+              <h4 style="font-size:var(--font-size-md);font-weight:600;color:var(--color-gray-900);margin-bottom:4px" class="text-truncate">
+                ${typeIcons[o.type_code]||'📌'} ${o.titre || '—'}
+              </h4>
+              <div class="text-xs text-muted">${o.organisation_nom || 'Organisation'}</div>
+            </div>
+            <span class="badge ${badgeMap[o.statut]||'badge-secondary'}">${o.statut === 'ouvert' ? 'Ouvert' : o.statut === 'ferme' ? 'Fermé' : o.statut}</span>
+          </div>
+          <div class="opp-card-body" style="-webkit-line-clamp:3;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden">
+            ${o.description || '—'}
+          </div>
+          <div class="opp-meta mb-3">
+            <span>${flags[(o.pays_code||'').toUpperCase()]||'🌍'} ${o.pays_libelle || o.lieu || '—'}</span>
+            <span>📂 ${o.type_libelle || o.type_code || '—'}</span>
+            ${o.date_limite ? `<span>⏰ Limite : ${formatDate(o.date_limite)}</span>` : ''}
+            ${o.nb_candidatures !== undefined ? `<span>👥 ${o.nb_candidatures} candidature(s)</span>` : ''}
+          </div>
+          <div class="opp-card-footer">
+            <span class="text-xs text-muted">${timeAgo(o.date_publication || o.created_at)}</span>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary" onclick="voirCandidatures('${o.code}')">📋 ${o.nb_candidatures||0}</button>
+              ${o.statut === 'ouvert' ? `
+                <button class="btn btn-sm btn-primary" onclick="ouvrirPostuler('${o.code}','${o.titre||''}')">📝 Postuler</button>
+              ` : `<button class="btn btn-sm btn-outline-secondary" disabled>Fermé</button>`}
+              ${isAdmin && isAdmin() ? `
+                <button class="btn btn-sm btn-outline-secondary btn-icon" onclick="editOpportunite('${o.code}')">✏️</button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function saveOpportunite() {
+  if (!validateForm('oppForm')) return;
+  const data = getFormData('oppForm');
+  const code = data.code;
+  try {
+    if (code) {
+      await api.put(`/opportunites/${code}`, data);
+      showToast('Opportunité mise à jour !', 'success');
+    } else {
+      await api.post('/opportunites', data);
+      showToast('Opportunité publiée !', 'success');
+    }
+    hideModal('modalNewOpp');
+    await loadOpportunites(currentPage);
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function editOpportunite(code) {
+  document.getElementById('oppCode').value = code;
+  api.get(`/opportunites/${code}`)
+    .then(resp => { if (resp?.success) fillForm('oppForm', resp.data); })
+    .catch(() => {});
+  showModal('modalNewOpp');
+}
+
+function ouvrirPostuler(code, titre) {
+  document.getElementById('postulerCode').value = code;
+  document.getElementById('postulerOppInfo').innerHTML = `<span class="alert-icon">ℹ️</span><div>${titre}</div>`;
+  document.getElementById('postulerForm').reset();
+  document.getElementById('postulerCode').value = code;
+  showModal('modalPostuler');
+}
+
+async function submitCandidature() {
+  if (!validateForm('postulerForm')) return;
+  const code  = document.getElementById('postulerCode').value;
+  const file  = document.getElementById('cvFile').files[0];
+  try {
+    if (file) {
+      const formData = new FormData(document.getElementById('postulerForm'));
+      await api.upload(`/opportunites/${code}/candidatures`, formData);
+    } else {
+      const data = getFormData('postulerForm');
+      await api.post(`/opportunites/${code}/candidatures`, data);
+    }
+    hideModal('modalPostuler');
+    showToast('Candidature soumise avec succès !', 'success');
+    await loadOpportunites(currentPage);
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function voirCandidatures(code) {
+  try {
+    const resp = await api.get(`/opportunites/${code}/candidatures`);
+    const cands = resp?.data || [];
+    const msg = cands.length
+      ? cands.map(c => `• ${c.prenom||''} ${c.nom||''} — ${formatDate(c.date_candidature)}`).join('\n')
+      : 'Aucune candidature pour le moment.';
+    alert(msg);
+  } catch {}
+}
+
+function renderDemoOpp() {
+  renderOppGrid([
+    { code: 'OPP001', titre: 'Responsable administratif et financier', organisation_nom: 'ONG Vision Bénin', pays_libelle: 'Bénin', pays_code: 'BJ', type_libelle: 'Emploi', type_code: 'emploi', statut: 'ouvert', date_limite: '2024-07-31', nb_candidatures: 12, description: 'Nous recrutons un RAF pour gérer les finances de l\'organisation. Expérience en comptabilité requise.', date_publication: new Date().toISOString() },
+    { code: 'OPP002', titre: 'Formation en gestion microfinance', organisation_nom: 'Mutuelle Faso', pays_libelle: 'Burkina Faso', pays_code: 'BF', type_libelle: 'Formation', type_code: 'formation', statut: 'ouvert', date_limite: '2024-08-15', nb_candidatures: 5, description: 'Formation intensive de 5 jours sur la gestion des mutuelles et de la microfinance en Afrique de l\'Ouest.', date_publication: new Date().toISOString() },
+    { code: 'OPP003', titre: 'Financement projets agricoles', organisation_nom: 'Association ASM', pays_libelle: 'Mali', pays_code: 'ML', type_libelle: 'Financement', type_code: 'financement', statut: 'ouvert', date_limite: '2024-09-01', nb_candidatures: 8, description: 'Appel à projets agricoles — financement jusqu\'à 2 millions FCFA pour les porteurs de projets membres.', date_publication: new Date().toISOString() },
+  ]);
+}
+</script>
+</body>
+</html>

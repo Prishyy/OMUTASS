@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Messagerie (GPOEC15)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area" style="padding:var(--space-4)">
+
+      <div class="flex-between mb-4">
+        <h1 class="page-title" style="margin-bottom:0">✉️ Messagerie</h1>
+        <button class="btn btn-primary" onclick="showModal('modalNewMessage')">✏️ Nouveau message</button>
+      </div>
+
+      <!-- Onglets messages/notifs/annonces -->
+      <div class="tabs" style="margin-bottom:var(--space-3)">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="switchMsgTab('prive')">
+            💬 Messages privés <span class="tab-badge" id="badgePrive">0</span>
+          </button>
+          <button class="tab-btn" onclick="switchMsgTab('notification')">
+            🔔 Notifications <span class="tab-badge" id="badgeNotif">0</span>
+          </button>
+          <button class="tab-btn" onclick="switchMsgTab('annonce')">📢 Annonces</button>
+        </div>
+      </div>
+
+      <!-- Layout messagerie -->
+      <div class="messaging-layout" id="messagingLayout">
+
+        <!-- Panneau gauche : liste -->
+        <div class="msg-list-panel">
+          <div class="msg-list-header">
+            <span class="text-sm fw-medium" id="msgListTitle">Messages</span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="marquerTousLus()">✅ Tout lire</button>
+          </div>
+          <!-- Recherche -->
+          <div style="padding:8px 12px;border-bottom:1px solid var(--color-gray-100)">
+            <input type="text" id="searchMsg" class="form-control" placeholder="Rechercher..." style="font-size:12px;"
+              oninput="debounce(filterMessages, 300)()">
+          </div>
+          <!-- Liste des messages -->
+          <div class="msg-items" id="msgList">
+            <div class="empty-state" style="padding:30px"><div class="spinner"></div></div>
+          </div>
+        </div>
+
+        <!-- Panneau droit : vue message -->
+        <div class="msg-view-panel" id="msgView">
+          <div class="msg-empty" id="msgViewEmpty">
+            <span style="font-size:48px;opacity:0.3">✉️</span>
+            <p class="text-muted">Sélectionnez un message pour le lire</p>
+          </div>
+          <!-- Contenu du message (masqué par défaut) -->
+          <div id="msgViewContent" style="display:none;flex-direction:column;height:100%">
+            <div class="msg-view-header">
+              <div class="flex-between mb-2">
+                <h4 id="msgViewSubject" style="font-size:var(--font-size-lg);font-weight:600;color:var(--color-primary-dark)"></h4>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-secondary" onclick="repondreMessage()">↩️ Répondre</button>
+                  <button class="btn btn-sm btn-outline-danger" onclick="supprimerMessage()">🗑️ Supprimer</button>
+                </div>
+              </div>
+              <div class="d-flex gap-4 text-sm text-muted">
+                <span>De : <strong id="msgViewFrom"></strong></span>
+                <span>À : <strong id="msgViewTo"></strong></span>
+                <span id="msgViewDate"></span>
+              </div>
+            </div>
+            <div class="msg-view-body" id="msgViewBody"></div>
+            <!-- Formulaire de réponse -->
+            <div id="msgReplyForm" style="display:none;border-top:1px solid var(--color-gray-100);padding:var(--space-4)">
+              <textarea id="replyContent" class="form-control" rows="4" placeholder="Votre réponse..."></textarea>
+              <div class="d-flex gap-2 mt-3 justify-end">
+                <button class="btn btn-sm btn-outline-secondary" onclick="cancelReply()">Annuler</button>
+                <button class="btn btn-sm btn-primary" onclick="envoyerReponse()">📤 Envoyer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Nouveau Message -->
+<div class="modal-overlay" id="modalNewMessage">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4 class="modal-title">✏️ Nouveau message</h4>
+      <button class="modal-close" data-modal-close="modalNewMessage">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="newMessageForm" novalidate>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select name="type" id="msgType" class="form-control" onchange="onMsgTypeChange()">
+            <option value="prive">💬 Message privé</option>
+            <option value="annonce">📢 Annonce organisation</option>
+            <option value="notification">🔔 Notification</option>
+          </select>
+        </div>
+        <div class="form-group" id="destinataireGroup">
+          <label class="form-label">Destinataire <span class="required">*</span></label>
+          <select name="destinataire_code" id="destinataireSelect" class="form-control" required>
+            <option value="">— Choisir —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sujet <span class="required">*</span></label>
+          <input type="text" name="sujet" class="form-control" placeholder="Objet du message" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contenu <span class="required">*</span></label>
+          <textarea name="contenu" class="form-control" rows="6" required placeholder="Rédigez votre message..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalNewMessage">Annuler</button>
+      <button class="btn btn-primary" onclick="envoyerMessage()">📤 Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/messagerie.js"></script>
+<script>
+let currentTab     = 'prive';
+let currentMsgCode = null;
+let allMessages    = [];
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadMessages();
+  await loadDestinataires();
+});
+
+async function loadMessages() {
+  try {
+    const resp = await api.get('/messages', { type: currentTab });
+    allMessages = resp?.data?.items || resp?.data || [];
+    renderMsgList(allMessages);
+    updateBadges();
+  } catch { renderDemoMessages(); }
+}
+
+function renderMsgList(messages) {
+  const container = document.getElementById('msgList');
+  if (!messages.length) {
+    container.innerHTML = `<div class="empty-state" style="padding:30px"><div class="empty-icon">✉️</div><h3>Aucun message</h3></div>`;
+    return;
+  }
+
+  container.innerHTML = messages.map(m => `
+    <div class="msg-item ${m.lu ? '' : 'unread'} ${currentMsgCode === m.code ? 'active' : ''}"
+      onclick="openMessage('${m.code}')">
+      <div class="msg-item-avatar" style="background:${m.expediteur_couleur || 'var(--color-primary)'}">
+        ${(m.expediteur_prenom||'').charAt(0)}${(m.expediteur_nom||'').charAt(0)}
+      </div>
+      <div class="msg-item-body">
+        <div class="msg-item-from">${m.expediteur_prenom||''} ${m.expediteur_nom||''}</div>
+        <div class="msg-item-subject">${m.sujet||'(sans sujet)'}</div>
+        <div class="msg-item-preview">${m.contenu_court || (m.contenu||'').substring(0,60) + '...'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="msg-item-date">${timeAgo(m.date_envoi)}</div>
+        ${!m.lu ? '<div class="unread-dot"></div>' : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function openMessage(code) {
+  currentMsgCode = code;
+
+  // Marquer actif visuellement
+  document.querySelectorAll('.msg-item').forEach(el => el.classList.remove('active'));
+  event?.currentTarget?.classList.add('active');
+
+  try {
+    const resp = await api.get(`/messages/${code}`);
+    const msg  = resp?.data || allMessages.find(m => m.code === code);
+
+    if (!msg) return;
+
+    // Marquer comme lu
+    if (!msg.lu) api.put(`/messages/${code}/lire`, {}).catch(() => {});
+
+    // Afficher le message
+    document.getElementById('msgViewEmpty').style.display   = 'none';
+    const content = document.getElementById('msgViewContent');
+    content.style.display = 'flex';
+
+    document.getElementById('msgViewSubject').textContent = msg.sujet || '(sans sujet)';
+    document.getElementById('msgViewFrom').textContent    = `${msg.expediteur_prenom||''} ${msg.expediteur_nom||''}`;
+    document.getElementById('msgViewTo').textContent      = `${msg.destinataire_prenom||''} ${msg.destinataire_nom||'Moi'}`;
+    document.getElementById('msgViewDate').textContent    = formatDateTime(msg.date_envoi);
+    document.getElementById('msgViewBody').innerHTML      = `<p>${(msg.contenu||'').replace(/\n/g, '<br>')}</p>`;
+
+    // Masquer le formulaire de réponse
+    document.getElementById('msgReplyForm').style.display = 'none';
+
+    // Actualiser la liste (le badge "non lu" change)
+    await loadMessages();
+
+  } catch { showToast('Impossible de charger le message.', 'error'); }
+}
+
+function repondreMessage() {
+  document.getElementById('msgReplyForm').style.display = 'block';
+  document.getElementById('replyContent').focus();
+}
+
+function cancelReply() {
+  document.getElementById('msgReplyForm').style.display = 'none';
+  document.getElementById('replyContent').value = '';
+}
+
+async function envoyerReponse() {
+  const contenu = document.getElementById('replyContent').value.trim();
+  if (!contenu) { showToast('Rédigez votre réponse.', 'warning'); return; }
+
+  const msgOriginal = allMessages.find(m => m.code === currentMsgCode);
+  if (!msgOriginal) return;
+
+  try {
+    await api.post('/messages', {
+      destinataire_code: msgOriginal.expediteur_code,
+      sujet: `RE: ${msgOriginal.sujet}`,
+      contenu,
+      type: 'prive'
+    });
+    cancelReply();
+    showToast('Réponse envoyée !', 'success');
+  } catch { showToast('Erreur lors de l\'envoi.', 'error'); }
+}
+
+async function envoyerMessage() {
+  if (!validateForm('newMessageForm')) return;
+  const data = getFormData('newMessageForm');
+  try {
+    await api.post('/messages', data);
+    hideModal('modalNewMessage');
+    showToast('Message envoyé !', 'success');
+    await loadMessages();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function supprimerMessage() {
+  if (!currentMsgCode) return;
+  const ok = await confirmDialog('Supprimer ce message ?', { type: 'danger' });
+  if (!ok) return;
+  try {
+    await api.delete(`/messages/${currentMsgCode}`);
+    currentMsgCode = null;
+    document.getElementById('msgViewEmpty').style.display = 'flex';
+    document.getElementById('msgViewContent').style.display = 'none';
+    showToast('Message supprimé.', 'success');
+    await loadMessages();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function marquerTousLus() {
+  try {
+    await api.put('/messages/lire-tous', { type: currentTab });
+    await loadMessages();
+    showToast('Tous les messages marqués comme lus.', 'success');
+  } catch {}
+}
+
+function switchMsgTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.tab-btn').classList.add('active');
+  const titles = { prive: 'Messages privés', notification: 'Notifications', annonce: 'Annonces' };
+  document.getElementById('msgListTitle').textContent = titles[tab] || '';
+  // Afficher/masquer le destinataire pour les annonces
+  document.getElementById('destinataireGroup').style.display = tab === 'annonce' ? 'none' : 'block';
+  loadMessages();
+}
+
+function onMsgTypeChange() {
+  const type = document.getElementById('msgType').value;
+  document.getElementById('destinataireGroup').style.display = type === 'annonce' ? 'none' : 'block';
+}
+
+async function loadDestinataires() {
+  try {
+    const resp = await api.get('/utilisateurs', { per_page: 100 });
+    const users = resp?.data?.items || resp?.data || [];
+    const sel = document.getElementById('destinataireSelect');
+    sel.innerHTML = `<option value="">— Choisir —</option>` +
+      users.map(u => `<option value="${u.code}">${u.prenom||''} ${u.nom||''} (${u.email||''})</option>`).join('');
+  } catch {}
+}
+
+function filterMessages() {
+  const q = document.getElementById('searchMsg').value.toLowerCase();
+  const filtered = allMessages.filter(m =>
+    (m.sujet||'').toLowerCase().includes(q) ||
+    (m.expediteur_nom||'').toLowerCase().includes(q) ||
+    (m.contenu||'').toLowerCase().includes(q)
+  );
+  renderMsgList(filtered);
+}
+
+function updateBadges() {
+  const nonLus = allMessages.filter(m => !m.lu).length;
+  const badge = currentTab === 'prive' ? 'badgePrive' :
+                currentTab === 'notification' ? 'badgeNotif' : null;
+  if (badge) document.getElementById(badge).textContent = nonLus || '0';
+}
+
+function renderDemoMessages() {
+  allMessages = [
+    { code: 'MSG001', sujet: 'Bienvenue sur OMUTASS', expediteur_prenom: 'Admin', expediteur_nom: 'Plateforme', date_envoi: new Date().toISOString(), lu: false, contenu: 'Bienvenue sur la plateforme OMUTASS ! Votre compte a été créé avec succès. N\'hésitez pas à explorer les fonctionnalités disponibles.' },
+    { code: 'MSG002', sujet: 'Cotisation en retard', expediteur_prenom: 'Système', expediteur_nom: 'OMUTASS', date_envoi: new Date(Date.now()-86400000).toISOString(), lu: true, contenu: 'Rappel : votre cotisation mensuelle est en attente de paiement. Merci de régulariser votre situation.' },
+    { code: 'MSG003', sujet: 'Nouvelle opportunité disponible', expediteur_prenom: 'ONG', expediteur_nom: 'Vision Bénin', date_envoi: new Date(Date.now()-172800000).toISOString(), lu: true, contenu: 'Une nouvelle opportunité de formation en gestion associative vient d\'être publiée. Consultez-la sur la plateforme.' },
+  ];
+  renderMsgList(allMessages);
+  document.getElementById('badgePrive').textContent = '1';
+}
+</script>
+</body>
+</html>

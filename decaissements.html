@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Décaissements (GPOEC11)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <div class="flex-between mb-6">
+        <h1 class="page-title">📤 Décaissements</h1>
+        <button class="btn btn-primary" onclick="showModal('modalDemande')">➕ Nouvelle demande</button>
+      </div>
+
+      <!-- Onglets par statut -->
+      <div class="tabs">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="filterByStatut('en_attente')">
+            ⏳ En attente <span class="tab-badge" id="badge_attente">0</span>
+          </button>
+          <button class="tab-btn" onclick="filterByStatut('valide')">✅ Validées</button>
+          <button class="tab-btn" onclick="filterByStatut('rejete')">❌ Rejetées</button>
+          <button class="tab-btn" onclick="filterByStatut('effectue')">💳 Effectuées</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-decaissements">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title" id="tableTitle">Demandes en attente</h4>
+              <button class="btn btn-sm btn-outline-secondary" onclick="exportDecaissements()">📥 Export</button>
+            </div>
+            <div class="card-body p-0" id="decaisContainer">
+              <div class="empty-state"><div class="spinner spinner-lg"></div></div>
+            </div>
+            <div class="card-footer" id="decaisPagination" style="display:none">
+              <span id="decaisPagInfo" class="pagination-info"></span>
+              <div id="decaisPagBtns"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Nouvelle Demande -->
+<div class="modal-overlay" id="modalDemande">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4 class="modal-title">➕ Nouvelle demande de décaissement</h4>
+      <button class="modal-close" data-modal-close="modalDemande">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="demandeForm" novalidate>
+        <div class="form-group">
+          <label class="form-label">Objet / Intitulé <span class="required">*</span></label>
+          <input type="text" name="objet" class="form-control" placeholder="Ex: Aide médicale — Aminata Diallo" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Bénéficiaire <span class="required">*</span></label>
+            <select name="beneficiaire_code" class="form-control" required id="beneficiaireSelect">
+              <option value="">— Choisir un membre —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type de décaissement <span class="required">*</span></label>
+            <select name="type_decaissement" class="form-control" required>
+              <option value="">— Choisir —</option>
+              <option value="aide_medicale">Aide médicale</option>
+              <option value="aide_deces">Aide décès</option>
+              <option value="aide_scolaire">Aide scolaire</option>
+              <option value="aide_mariage">Aide mariage</option>
+              <option value="pret">Prêt</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Montant demandé <span class="required">*</span></label>
+            <input type="number" name="montant" class="form-control" min="0" step="100" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Devise</label>
+            <select name="devise" class="form-control">
+              <option value="XOF">FCFA (XOF)</option>
+              <option value="NGN">Naira (NGN)</option>
+              <option value="MGA">Ariary (MGA)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Justification / Motif <span class="required">*</span></label>
+          <textarea name="justification" class="form-control" rows="3" required placeholder="Expliquez brièvement le motif de la demande..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Justificatif (document)</label>
+          <div class="file-upload-zone" onclick="document.getElementById('justificatifFile').click()">
+            <input type="file" id="justificatifFile" name="justificatif" accept="image/*,.pdf">
+            <div class="upload-icon">📎</div>
+            <p>Certificat médical, acte de décès, facture...<br><small>JPG, PNG, PDF — max 5Mo</small></p>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalDemande">Annuler</button>
+      <button class="btn btn-primary" onclick="soumettreDemande()">📤 Soumettre la demande</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Validation/Rejet -->
+<div class="modal-overlay" id="modalValidation">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h4 class="modal-title" id="validTitre">Valider le décaissement</h4>
+      <button class="modal-close" data-modal-close="modalValidation">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="validInfos" class="alert alert-info mb-4"></div>
+      <div class="form-group">
+        <label class="form-label">Décision <span class="required">*</span></label>
+        <select id="validDecision" class="form-control">
+          <option value="valide">✅ Valider</option>
+          <option value="rejete">❌ Rejeter</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observation</label>
+        <textarea id="validObs" class="form-control" rows="3" placeholder="Commentaire (obligatoire en cas de rejet)..."></textarea>
+      </div>
+      <input type="hidden" id="validCode">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalValidation">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmerValidation()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Décaissement Effectif -->
+<div class="modal-overlay" id="modalEffectuer">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h4 class="modal-title">💳 Effectuer le décaissement</h4>
+      <button class="modal-close" data-modal-close="modalEffectuer">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="effectuerForm" novalidate>
+        <input type="hidden" id="effectuerCode" name="code">
+        <div class="form-group">
+          <label class="form-label">Mode de paiement <span class="required">*</span></label>
+          <select name="mode_paiement" class="form-control" required>
+            <option value="">— Choisir —</option>
+            <option value="especes">Espèces</option>
+            <option value="mobile_money">Mobile Money</option>
+            <option value="virement">Virement bancaire</option>
+            <option value="cheque">Chèque</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Référence</label>
+            <input type="text" name="reference" class="form-control" placeholder="N° transaction...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date d'exécution <span class="required">*</span></label>
+            <input type="date" name="date_execution" class="form-control" required>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-modal-close="modalEffectuer">Annuler</button>
+      <button class="btn btn-success" onclick="confirmerDecaissement()">💳 Confirmer le décaissement</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="../assets/js/modules/decaissements.js"></script>
+<script>
+const orgCode = getUserOrgCode ? getUserOrgCode() : getUrlParam('org');
+let currentStatut = 'en_attente';
+let currentPage = 1;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadDecaissements();
+  await loadMembresSelect();
+  // Date today pour effectuer
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.querySelector('#effectuerForm [name="date_execution"]');
+  if (dateEl) dateEl.value = today;
+});
+
+async function loadDecaissements(page) {
+  page = page || 1;
+  currentPage = page;
+  try {
+    const resp = await api.get('/decaissements', { organisation: orgCode || '', statut: currentStatut, page, per_page: 15 });
+    const items = resp?.data?.items || resp?.data || [];
+    const pag   = resp?.data?.pagination || { current_page: 1, total_pages: 1, total: items.length };
+    renderTable(items);
+    updateBadge(resp?.data?.count_attente || 0);
+    renderPagination(pag);
+  } catch { renderDemoDecaissements(); }
+}
+
+function filterByStatut(statut) {
+  currentStatut = statut;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.tab-btn').classList.add('active');
+  const titles = { en_attente: 'Demandes en attente', valide: 'Demandes validées', rejete: 'Demandes rejetées', effectue: 'Décaissements effectués' };
+  document.getElementById('tableTitle').textContent = titles[statut] || '';
+  loadDecaissements(1);
+}
+
+function renderTable(items) {
+  const container = document.getElementById('decaisContainer');
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📤</div><h3>Aucun décaissement dans cette catégorie</h3></div>`;
+    return;
+  }
+
+  const badgeMap = { en_attente: 'badge-warning', valide: 'badge-success', rejete: 'badge-danger', effectue: 'badge-info' };
+  const labelMap = { en_attente: 'En attente', valide: 'Validé', rejete: 'Rejeté', effectue: 'Effectué' };
+
+  container.innerHTML = `
+    <div class="table-wrapper">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Objet</th>
+            <th>Bénéficiaire</th>
+            <th>Type</th>
+            <th>Montant</th>
+            <th>Date demande</th>
+            <th>Statut</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items.map(d => `
+            <tr>
+              <td>
+                <div class="fw-medium">${d.objet || '—'}</div>
+                ${d.justification ? `<div class="text-xs text-muted text-truncate" style="max-width:200px">${d.justification}</div>` : ''}
+              </td>
+              <td class="text-sm">${d.beneficiaire_prenom||''} ${d.beneficiaire_nom||d.beneficiaire||'—'}</td>
+              <td class="text-sm">${d.type_libelle || d.type_decaissement || '—'}</td>
+              <td class="fw-medium">${formatCurrency(d.montant, 'XOF')}</td>
+              <td class="text-sm text-muted">${formatDate(d.date_demande)}</td>
+              <td><span class="badge ${badgeMap[d.statut]||'badge-secondary'}">${labelMap[d.statut]||d.statut||'—'}</span></td>
+              <td class="actions-col">
+                <div class="d-flex gap-1 justify-end">
+                  <button class="btn btn-sm btn-outline-secondary btn-icon" title="Voir détail" onclick="voirDetail('${d.code}')">👁️</button>
+                  ${d.statut === 'en_attente' ? `
+                    <button class="btn btn-sm btn-success btn-icon" title="Valider/Rejeter" onclick="ouvrirValidation('${d.code}','${d.objet}',${d.montant})">✅</button>
+                  ` : ''}
+                  ${d.statut === 'valide' ? `
+                    <button class="btn btn-sm btn-primary btn-icon" title="Effectuer le paiement" onclick="ouvrirEffectuer('${d.code}')">💳</button>
+                  ` : ''}
+                  ${d.justificatif ? `
+                    <button class="btn btn-sm btn-outline-primary btn-icon" title="Justificatif" onclick="voirJustificatif('${d.code}')">📎</button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function updateBadge(count) {
+  const badge = document.getElementById('badge_attente');
+  if (badge) badge.textContent = count;
+}
+
+function renderPagination(pag) {
+  const footer = document.getElementById('decaisPagination');
+  if (pag.total_pages <= 1) { footer.style.display = 'none'; return; }
+  footer.style.display = 'flex';
+  document.getElementById('decaisPagInfo').textContent = `Page ${pag.current_page} / ${pag.total_pages} — ${pag.total} résultats`;
+  const btns = document.getElementById('decaisPagBtns');
+  btns.innerHTML = '';
+  btns.appendChild(paginate(pag.current_page, pag.total_pages, loadDecaissements));
+}
+
+async function loadMembresSelect() {
+  const sel = document.getElementById('beneficiaireSelect');
+  try {
+    const resp = await api.get('/membres', { organisation: orgCode || '', per_page: 200, statut: 'actif' });
+    const membres = resp?.data?.items || resp?.data || [];
+    sel.innerHTML = `<option value="">— Choisir le bénéficiaire —</option>` +
+      membres.map(m => `<option value="${m.code}">${m.prenom} ${m.nom}</option>`).join('');
+  } catch {}
+}
+
+async function soumettreDemande() {
+  if (!validateForm('demandeForm')) return;
+  const formEl   = document.getElementById('demandeForm');
+  const justFile = document.getElementById('justificatifFile').files[0];
+  let data       = getFormData('demandeForm');
+  if (orgCode) data.organisation_code = orgCode;
+
+  try {
+    let resp;
+    if (justFile) {
+      const formData = new FormData(formEl);
+      if (orgCode) formData.set('organisation_code', orgCode);
+      resp = await api.upload('/decaissements', formData);
+    } else {
+      resp = await api.post('/decaissements', data);
+    }
+    hideModal('modalDemande');
+    showToast('Demande soumise avec succès !', 'success');
+    await loadDecaissements();
+  } catch { showToast('Erreur lors de la soumission.', 'error'); }
+}
+
+function ouvrirValidation(code, objet, montant) {
+  document.getElementById('validCode').value = code;
+  document.getElementById('validObs').value  = '';
+  document.getElementById('validInfos').innerHTML = `
+    <span class="alert-icon">ℹ️</span>
+    <div><strong>${objet}</strong><br>${formatCurrency(montant,'XOF')}</div>
+  `;
+  showModal('modalValidation');
+}
+
+async function confirmerValidation() {
+  const code     = document.getElementById('validCode').value;
+  const decision = document.getElementById('validDecision').value;
+  const obs      = document.getElementById('validObs').value.trim();
+  if (decision === 'rejete' && !obs) { showToast('L\'observation est obligatoire pour un rejet.', 'warning'); return; }
+  try {
+    await api.put(`/decaissements/${code}/valider`, { decision, observation: obs });
+    hideModal('modalValidation');
+    showToast(decision === 'valide' ? 'Décaissement validé !' : 'Décaissement rejeté.', decision === 'valide' ? 'success' : 'warning');
+    await loadDecaissements();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function ouvrirEffectuer(code) {
+  document.getElementById('effectuerCode').value = code;
+  document.getElementById('effectuerForm').reset();
+  document.getElementById('effectuerCode').value = code;
+  document.querySelector('#effectuerForm [name="date_execution"]').value = new Date().toISOString().split('T')[0];
+  showModal('modalEffectuer');
+}
+
+async function confirmerDecaissement() {
+  if (!validateForm('effectuerForm')) return;
+  const data = getFormData('effectuerForm');
+  const code = document.getElementById('effectuerCode').value;
+  try {
+    await api.put(`/decaissements/${code}/effectuer`, data);
+    hideModal('modalEffectuer');
+    showToast('Décaissement effectué !', 'success');
+    await loadDecaissements();
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function voirDetail(code) { window.location.href = `#detail_${code}`; }
+function voirJustificatif(code) { window.open(`/api/decaissements/${code}/justificatif`, '_blank'); }
+
+function exportDecaissements() {
+  api.get('/decaissements', { organisation: orgCode || '', statut: currentStatut, per_page: 9999 })
+    .then(resp => {
+      exportCSV([
+        { key: 'objet', label: 'Objet' },
+        { key: 'beneficiaire_nom', label: 'Bénéficiaire' },
+        { key: 'montant', label: 'Montant' },
+        { key: 'statut', label: 'Statut' },
+        { key: 'date_demande', label: 'Date demande' },
+      ], resp?.data?.items || [], `decaissements_${currentStatut}.csv`);
+    });
+}
+
+function renderDemoDecaissements() {
+  renderTable([
+    { code: 'DEC001', objet: 'Aide médicale — Boubacar Traoré', beneficiaire_prenom: 'Boubacar', beneficiaire_nom: 'Traoré', type_libelle: 'Aide médicale', montant: 75000, date_demande: '2024-07-01', statut: 'en_attente', justification: 'Hospitalisation urgente' },
+    { code: 'DEC002', objet: 'Aide scolaire — Famille Koné', beneficiaire_prenom: 'Mamadou', beneficiaire_nom: 'Koné', type_libelle: 'Aide scolaire', montant: 30000, date_demande: '2024-06-25', statut: 'valide', justification: 'Frais d\'inscription' },
+  ]);
+  updateBadge(1);
+}
+</script>
+</body>
+</html>

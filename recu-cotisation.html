@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Reçu de paiement (GPOEC09b)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/print.css">
+  <style>
+    body { background: #D0E0D0; }
+    .recu-page { max-width: 210mm; margin: 30px auto; background: #E8F0E8; padding: 20mm; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 8px; }
+    .recu-actions { max-width: 210mm; margin: 0 auto 20px; display: flex; gap: 12px; }
+    @media print { .recu-actions, body { background: none; } .recu-page { box-shadow: none; margin: 0; padding: 0; border-radius: 0; } }
+  </style>
+</head>
+<body>
+
+<!-- Boutons d'action (masqués à l'impression) -->
+<div class="recu-actions no-print">
+  <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer le reçu</button>
+  <button class="btn btn-outline-secondary" onclick="window.close()">✕ Fermer</button>
+</div>
+
+<!-- Document reçu -->
+<div class="recu-page" id="recuDocument">
+
+  <!-- Filigrane (masqué à l'écran, visible impression) -->
+  <div class="recu-watermark" style="display:none">REÇU</div>
+
+  <!-- En-tête -->
+  <div class="recu-header">
+    <div>
+      <div id="orgLogoContainer">
+        <!-- Logo chargé dynamiquement -->
+        <div style="width:60px;height:60px;background:var(--color-primary-dark);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;">🤝</div>
+      </div>
+    </div>
+    <div class="recu-org-info" style="flex:1;padding:0 20px">
+      <h2 id="orgNom">Organisation</h2>
+      <p id="orgInfos">Téléphone • Email • Adresse</p>
+    </div>
+    <div class="recu-type-box">
+      <h1>Reçu de Paiement</h1>
+      <div class="recu-numero" id="recuNumero">N° — / —</div>
+      <div style="font-size:10pt;color:#888;margin-top:4px" id="recuDate">Date : —</div>
+    </div>
+  </div>
+
+  <!-- Informations du paiement -->
+  <div class="recu-body">
+
+    <!-- Grille d'infos -->
+    <div class="recu-meta-grid">
+      <div class="recu-meta-item">
+        <span class="recu-meta-label">Membre</span>
+        <div class="recu-meta-value" id="membreNom">—</div>
+      </div>
+      <div class="recu-meta-item">
+        <span class="recu-meta-label">N° Membre</span>
+        <div class="recu-meta-value" id="membreNum">—</div>
+      </div>
+      <div class="recu-meta-item">
+        <span class="recu-meta-label">Cotisation</span>
+        <div class="recu-meta-value" id="cotisationLib">—</div>
+      </div>
+      <div class="recu-meta-item">
+        <span class="recu-meta-label">Période</span>
+        <div class="recu-meta-value" id="cotisationPeriode">—</div>
+      </div>
+    </div>
+
+    <!-- Tableau du paiement -->
+    <table class="recu-table">
+      <thead>
+        <tr>
+          <th style="width:50%">Désignation</th>
+          <th>Mode de paiement</th>
+          <th>Référence</th>
+          <th style="text-align:right">Montant</th>
+        </tr>
+      </thead>
+      <tbody id="recuTableBody">
+        <tr>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td style="text-align:right">—</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="recu-total-row">
+          <td colspan="3" style="text-align:right;font-weight:bold">MONTANT TOTAL REÇU</td>
+          <td style="text-align:right;color:var(--color-primary-dark)" id="recuTotal">—</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- Montant en lettres -->
+    <div class="recu-montant-lettres">
+      Arrêté le présent reçu à la somme de :
+      <strong id="montantEnLettres">—</strong>
+    </div>
+
+  </div>
+
+  <!-- Pied de page / Signatures -->
+  <div class="recu-footer">
+    <div class="recu-signature-zone">
+      <div class="recu-signature-line"></div>
+      <div class="recu-signature-label">Signature du trésorier</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:11pt;font-weight:bold;color:var(--color-primary-dark)" id="orgSigle">OMUTASS</div>
+      <div style="font-size:9pt;color:#888">Généré le <span id="dateGeneration"></span></div>
+    </div>
+    <div class="recu-signature-zone">
+      <div class="recu-signature-line"></div>
+      <div class="recu-signature-label">Signature du bénéficiaire</div>
+    </div>
+  </div>
+
+  <!-- Mention légale -->
+  <div class="recu-legal">
+    Ce reçu est généré par la plateforme OMUTASS • Conserver ce document comme preuve de paiement.
+  </div>
+
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const paiementCode  = getUrlParam('paiement');
+  const cotisationCode= getUrlParam('cotisation');
+  const membreCode    = getUrlParam('membre');
+
+  document.getElementById('dateGeneration').textContent = formatDateTime(new Date().toISOString());
+
+  if (paiementCode) {
+    await loadPaiementData(paiementCode);
+  } else if (cotisationCode && membreCode) {
+    await loadLastPaiement(cotisationCode, membreCode);
+  } else {
+    renderDemoRecu();
+  }
+});
+
+async function loadPaiementData(paiementCode) {
+  try {
+    const resp = await api.get(`/paiements/${paiementCode}`);
+    if (resp?.success) renderRecu(resp.data);
+    else renderDemoRecu();
+  } catch { renderDemoRecu(); }
+}
+
+async function loadLastPaiement(cotCode, membreCode) {
+  try {
+    const resp = await api.get(`/cotisations/${cotCode}/paiements`, { membre: membreCode });
+    const paiements = resp?.data || [];
+    if (paiements.length) renderRecu(paiements[0]);
+    else renderDemoRecu();
+  } catch { renderDemoRecu(); }
+}
+
+function renderRecu(data) {
+  // Infos organisation
+  const org = data.organisation || {};
+  document.getElementById('orgNom').textContent = org.nom || 'Organisation';
+  document.getElementById('orgInfos').textContent =
+    [org.telephone, org.email, org.adresse].filter(Boolean).join(' • ');
+  document.getElementById('orgSigle').textContent = org.sigle || 'ORG';
+
+  // Numéro et date reçu
+  document.getElementById('recuNumero').textContent = `N° ${data.numero_recu || data.code || '—'}`;
+  document.getElementById('recuDate').textContent   = `Date : ${formatDate(data.date_paiement)}`;
+
+  // Membre
+  document.getElementById('membreNom').textContent = `${data.membre_prenom || ''} ${data.membre_nom || ''}`.trim() || '—';
+  document.getElementById('membreNum').textContent  = data.membre_num || data.membre_code || '—';
+
+  // Cotisation
+  document.getElementById('cotisationLib').textContent    = data.cotisation_libelle || '—';
+  document.getElementById('cotisationPeriode').textContent = data.cotisation_periode || '—';
+
+  // Tableau
+  document.getElementById('recuTableBody').innerHTML = `
+    <tr>
+      <td>${data.cotisation_libelle || 'Cotisation'}</td>
+      <td>${data.mode_paiement || '—'}</td>
+      <td>${data.reference || '—'}</td>
+      <td style="text-align:right;font-weight:bold">${formatCurrency(data.montant, 'XOF')}</td>
+    </tr>
+  `;
+
+  document.getElementById('recuTotal').textContent = formatCurrency(data.montant, 'XOF');
+  document.getElementById('montantEnLettres').textContent = numberToWords(data.montant || 0) + ' Francs CFA';
+}
+
+function renderDemoRecu() {
+  renderRecu({
+    numero_recu: 'REC-2024-00142',
+    date_paiement: new Date().toISOString(),
+    membre_prenom: 'Aminata',
+    membre_nom: 'Diallo',
+    membre_num: 'MBR-001',
+    cotisation_libelle: 'Cotisation mensuelle Juillet 2024',
+    cotisation_periode: 'Juillet 2024',
+    mode_paiement: 'Espèces',
+    reference: 'ESP-001',
+    montant: 5000,
+    organisation: { nom: 'Association Solidarité Mali', sigle: 'ASM', telephone: '+223 20 22 XX XX', email: 'asm@org.ml' }
+  });
+}
+
+/** Convertit un nombre en lettres (simplifié pour FCFA) */
+function numberToWords(n) {
+  if (n === 0) return 'Zéro';
+  const units = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf',
+    'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+  const tens  = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante-dix', 'quatre-vingt', 'quatre-vingt-dix'];
+
+  function convertHundreds(num) {
+    if (num === 0) return '';
+    if (num < 20)  return units[num];
+    if (num < 100) {
+      const t = Math.floor(num / 10);
+      const u = num % 10;
+      if (t === 7) return 'soixante-' + (u === 1 ? 'et-onze' : units[10 + u]);
+      if (t === 9) return 'quatre-vingt-' + (u === 0 ? 's' : units[u]);
+      return tens[t] + (u === 1 && t !== 8 ? '-et-' : u ? '-' : '') + units[u];
+    }
+    const h = Math.floor(num / 100);
+    return (h > 1 ? units[h] + '-cent' : 'cent') + (num % 100 ? '-' + convertHundreds(num % 100) : 's');
+  }
+
+  if (n >= 1000000) {
+    const m = Math.floor(n / 1000000);
+    return (m === 1 ? 'un million' : convertHundreds(m) + ' millions') +
+      (n % 1000000 ? ' ' + numberToWords(n % 1000000) : '');
+  }
+  if (n >= 1000) {
+    const k = Math.floor(n / 1000);
+    return (k === 1 ? 'mille' : convertHundreds(k) + ' mille') +
+      (n % 1000 ? ' ' + convertHundreds(n % 1000) : '');
+  }
+  return convertHundreds(n);
+}
+</script>
+</body>
+</html>

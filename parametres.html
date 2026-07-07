@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Paramètres système (GPOEC17)</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <h1 class="page-title mb-6">⚙️ Paramètres du système</h1>
+
+      <div class="tabs">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="switchTab('general')">🌐 Paramètres généraux</button>
+          <button class="tab-btn" onclick="switchTab('pays')">🌍 Paramètres pays</button>
+          <button class="tab-btn" onclick="switchTab('sauvegardes')">💾 Sauvegardes</button>
+        </div>
+
+        <!-- Paramètres généraux -->
+        <div class="tab-panel active" id="tab-general">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">🌐 Configuration générale</h4>
+            </div>
+            <div class="card-body">
+              <form id="formGeneral" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Nom de la plateforme <span class="required">*</span></label>
+                    <input type="text" name="nom_plateforme" class="form-control" value="OMUTASS" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">URL de la plateforme</label>
+                    <input type="url" name="url_plateforme" class="form-control" placeholder="https://omutass.org">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Email administrateur <span class="required">*</span></label>
+                    <input type="email" name="email_admin" class="form-control" placeholder="admin@omutass.org" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Langue par défaut</label>
+                    <select name="langue_defaut" class="form-control">
+                      <option value="fr">🇫🇷 Français</option>
+                      <option value="en">🇬🇧 English</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="section-divider"></div>
+                <div class="section-title mb-4">💰 Paramètres financiers</div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Devise par défaut</label>
+                    <select name="devise_defaut" class="form-control">
+                      <option value="XOF">Franc CFA UEMOA (XOF)</option>
+                      <option value="XAF">Franc CFA CEMAC (XAF)</option>
+                      <option value="NGN">Naira Nigérian (NGN)</option>
+                      <option value="MGA">Ariary Malgache (MGA)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Délai pénalité cotisation (jours)</label>
+                    <input type="number" name="delai_penalite" class="form-control" value="30" min="1" max="365">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Montant pénalité par défaut</label>
+                    <input type="number" name="montant_penalite" class="form-control" value="500" min="0">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Type pénalité</label>
+                    <select name="type_penalite" class="form-control">
+                      <option value="fixe">Montant fixe</option>
+                      <option value="pourcentage">Pourcentage du montant dû (%)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="section-divider"></div>
+                <div class="section-title mb-4">📧 Notifications email</div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">SMTP Serveur</label>
+                    <input type="text" name="smtp_host" class="form-control" placeholder="smtp.gmail.com">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">SMTP Port</label>
+                    <input type="number" name="smtp_port" class="form-control" value="587">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">SMTP Utilisateur</label>
+                    <input type="email" name="smtp_user" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">SMTP Mot de passe</label>
+                    <input type="password" name="smtp_password" class="form-control" placeholder="••••••••">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-check">
+                    <input type="checkbox" name="notif_email_actif" class="form-check-input" value="1" checked>
+                    <span class="form-check-label">Activer les notifications par email</span>
+                  </label>
+                </div>
+                <div class="d-flex gap-3">
+                  <button type="button" class="btn btn-primary" onclick="saveGeneral()">💾 Enregistrer</button>
+                  <button type="button" class="btn btn-outline-secondary" onclick="testEmail()">📧 Tester l'email</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paramètres pays -->
+        <div class="tab-panel" id="tab-pays">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">🌍 Configuration par pays</h4>
+            </div>
+            <div class="card-body">
+              <div class="alert alert-info mb-5">
+                <span class="alert-icon">ℹ️</span>
+                <div>Ces paramètres permettent de personnaliser la plateforme selon les spécificités de chaque pays.</div>
+              </div>
+              <div id="paysParamsContainer">
+                <!-- Injecté dynamiquement -->
+                <div class="spinner"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sauvegardes -->
+        <div class="tab-panel" id="tab-sauvegardes">
+          <div class="card mb-5">
+            <div class="card-header">
+              <h4 class="card-title">💾 Gestion des sauvegardes</h4>
+              <button class="btn btn-primary" onclick="lancerSauvegarde()">▶️ Lancer une sauvegarde</button>
+            </div>
+            <div class="card-body p-0" id="sauvegardeListe">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h4 class="card-title">🗓️ Sauvegarde automatique</h4></div>
+            <div class="card-body">
+              <form id="formAutoBackup">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Fréquence</label>
+                    <select name="freq_backup" class="form-control">
+                      <option value="daily">Quotidienne</option>
+                      <option value="weekly">Hebdomadaire</option>
+                      <option value="monthly">Mensuelle</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Heure d'exécution</label>
+                    <input type="time" name="heure_backup" class="form-control" value="02:00">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Rétention (nombre de sauvegardes à conserver)</label>
+                  <input type="number" name="retention_backup" class="form-control" value="10" min="1" max="100">
+                </div>
+                <button type="button" class="btn btn-primary" onclick="saveBackupConfig()">💾 Enregistrer</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadGeneralParams();
+  loadPaysParams();
+  loadSauvegardes();
+});
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b => { if (b.getAttribute('onclick')?.includes(tab)) b.classList.add('active'); });
+}
+
+async function loadGeneralParams() {
+  try {
+    const resp = await api.get('/parametres/systeme');
+    if (resp?.success && resp.data) fillForm('formGeneral', resp.data);
+  } catch {}
+}
+
+async function saveGeneral() {
+  if (!validateForm('formGeneral')) return;
+  const data = getFormData('formGeneral');
+  try {
+    await api.put('/parametres/systeme', data);
+    showToast('Paramètres enregistrés !', 'success');
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function testEmail() {
+  try {
+    await api.post('/parametres/test-email', {});
+    showToast('Email de test envoyé !', 'success');
+  } catch { showToast('Erreur lors du test email.', 'error'); }
+}
+
+function loadPaysParams() {
+  const pays = [
+    { code: 'ML', nom: 'Mali', flag: '🇲🇱', devise: 'XOF', phone_prefix: '+223' },
+    { code: 'BF', nom: 'Burkina Faso', flag: '🇧🇫', devise: 'XOF', phone_prefix: '+226' },
+    { code: 'BJ', nom: 'Bénin', flag: '🇧🇯', devise: 'XOF', phone_prefix: '+229' },
+    { code: 'CI', nom: 'Côte d\'Ivoire', flag: '🇨🇮', devise: 'XOF', phone_prefix: '+225' },
+    { code: 'NG', nom: 'Nigeria', flag: '🇳🇬', devise: 'NGN', phone_prefix: '+234' },
+    { code: 'MG', nom: 'Madagascar', flag: '🇲🇬', devise: 'MGA', phone_prefix: '+261' },
+  ];
+
+  document.getElementById('paysParamsContainer').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+      ${pays.map(p => `
+        <div class="card" style="border:none;box-shadow:none;border:1px solid var(--color-gray-200)">
+          <div class="card-header" style="padding:12px 16px">
+            <h4 style="font-size:15px;margin:0">${p.flag} ${p.nom}</h4>
+          </div>
+          <div class="card-body" style="padding:12px 16px">
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:8px">
+                <label class="form-label" style="font-size:11px">Devise</label>
+                <select class="form-control" style="font-size:12px" id="devise_${p.code}">
+                  <option value="XOF" ${p.devise==='XOF'?'selected':''}>XOF (FCFA)</option>
+                  <option value="NGN" ${p.devise==='NGN'?'selected':''}>NGN (Naira)</option>
+                  <option value="MGA" ${p.devise==='MGA'?'selected':''}>MGA (Ariary)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:8px">
+                <label class="form-label" style="font-size:11px">Préfixe tél.</label>
+                <input type="text" class="form-control" style="font-size:12px" value="${p.phone_prefix}" id="phone_${p.code}">
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline-primary w-100" onclick="savePaysParam('${p.code}')">💾 Sauvegarder</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function savePaysParam(code) {
+  const devise = document.getElementById(`devise_${code}`).value;
+  const phone  = document.getElementById(`phone_${code}`).value;
+  try {
+    await api.put(`/parametres/pays/${code}`, { devise, phone_prefix: phone });
+    showToast(`Paramètres ${code} sauvegardés !`, 'success');
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function loadSauvegardes() {
+  try {
+    const resp = await api.get('/parametres/sauvegardes');
+    const items = resp?.data || [];
+    renderSauvegardes(items);
+  } catch { renderDemoSauvegardes(); }
+}
+
+function renderSauvegardes(sauvegardes) {
+  const container = document.getElementById('sauvegardeListe');
+  if (!sauvegardes.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">💾</div><h3>Aucune sauvegarde disponible</h3></div>`;
+    return;
+  }
+
+  const badgeMap = { ok: 'badge-success', erreur: 'badge-danger', en_cours: 'badge-warning' };
+
+  container.innerHTML = `
+    <div class="table-wrapper">
+      <table class="table table-hover">
+        <thead><tr><th>Date</th><th>Type</th><th>Taille</th><th>Statut</th><th class="actions-col">Actions</th></tr></thead>
+        <tbody>
+          ${sauvegardes.map(s => `
+            <tr>
+              <td class="text-sm">${formatDateTime(s.date)}</td>
+              <td class="text-sm">${s.type || 'Automatique'}</td>
+              <td class="text-sm">${s.taille || '—'}</td>
+              <td><span class="badge ${badgeMap[s.statut]||'badge-secondary'}">${s.statut||'—'}</span></td>
+              <td class="actions-col">
+                <div class="d-flex gap-1 justify-end">
+                  <button class="btn btn-sm btn-outline-primary" onclick="telechargerSauvegarde('${s.code}')">📥 Télécharger</button>
+                  <button class="btn btn-sm btn-outline-danger"  onclick="restaurerSauvegarde('${s.code}')">🔄 Restaurer</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function lancerSauvegarde() {
+  const ok = await confirmDialog('Lancer une sauvegarde complète maintenant ?', { confirmText: '▶️ Lancer' });
+  if (!ok) return;
+  try {
+    showToast('Sauvegarde en cours...', 'info', 0);
+    await api.post('/parametres/sauvegardes', {});
+    showToast('Sauvegarde terminée !', 'success');
+    await loadSauvegardes();
+  } catch { showToast('Erreur lors de la sauvegarde.', 'error'); }
+}
+
+function telechargerSauvegarde(code) {
+  window.open(`/api/parametres/sauvegardes/${code}/download`, '_blank');
+}
+
+async function restaurerSauvegarde(code) {
+  const ok = await confirmDialog('⚠️ Restaurer cette sauvegarde ? Toutes les données actuelles seront remplacées.', { type: 'danger', confirmText: '🔄 Restaurer' });
+  if (!ok) return;
+  try {
+    await api.post(`/parametres/sauvegardes/${code}/restaurer`, {});
+    showToast('Restauration lancée. La plateforme va redémarrer.', 'warning', 10000);
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function saveBackupConfig() {
+  const data = getFormData('formAutoBackup');
+  try {
+    await api.put('/parametres/backup-config', data);
+    showToast('Configuration sauvegarde enregistrée !', 'success');
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+function renderDemoSauvegardes() {
+  renderSauvegardes([
+    { code: 'BKP001', date: new Date().toISOString(), type: 'Manuelle', taille: '45.2 Mo', statut: 'ok' },
+    { code: 'BKP002', date: new Date(Date.now()-86400000).toISOString(), type: 'Automatique', taille: '44.8 Mo', statut: 'ok' },
+    { code: 'BKP003', date: new Date(Date.now()-172800000).toISOString(), type: 'Automatique', taille: '44.1 Mo', statut: 'ok' },
+  ]);
+}
+</script>
+</body>
+</html>

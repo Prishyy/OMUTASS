@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMUTASS — Mon profil</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav id="sidebar"></nav>
+  <div class="main-content">
+    <header id="topbar"></header>
+    <main id="page-content" class="content-area">
+
+      <h1 class="page-title mb-6">👤 Mon profil</h1>
+
+      <div class="d-flex gap-6" style="align-items:flex-start">
+
+        <!-- Colonne gauche : avatar + infos rapides -->
+        <div style="width:280px;flex-shrink:0">
+          <div class="card text-center p-6">
+            <!-- Avatar -->
+            <div style="position:relative;display:inline-block;margin:0 auto 16px">
+              <div class="member-avatar member-avatar-xl mx-auto" id="profileAvatar" style="margin:0 auto 8px">
+                ??
+              </div>
+              <button class="btn btn-sm btn-outline-secondary"
+                style="position:absolute;bottom:0;right:0;border-radius:50%;width:30px;height:30px;padding:0"
+                onclick="document.getElementById('avatarInput').click()" title="Changer la photo">📷</button>
+              <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+            </div>
+
+            <h3 id="profileName" style="margin-bottom:4px">Chargement...</h3>
+            <div class="text-muted text-sm" id="profileRole">—</div>
+            <div class="text-muted text-sm mt-1" id="profileOrg">—</div>
+
+            <div class="section-divider"></div>
+
+            <div class="info-block text-left" id="profileInfoRapide">
+              <div class="spinner"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colonne droite : onglets -->
+        <div style="flex:1;min-width:0">
+          <div class="tabs">
+            <div class="tab-nav">
+              <button class="tab-btn active" onclick="switchTab('perso')">📋 Informations</button>
+              <button class="tab-btn" onclick="switchTab('securite')">🔒 Sécurité</button>
+              <button class="tab-btn" onclick="switchTab('preferences')">⚙️ Préférences</button>
+              <button class="tab-btn" onclick="switchTab('connexions')">📜 Historique connexions</button>
+            </div>
+
+            <!-- Informations personnelles -->
+            <div class="tab-panel active" id="tab-perso">
+              <div class="card">
+                <div class="card-header">
+                  <h4 class="card-title">📋 Mes informations</h4>
+                </div>
+                <div class="card-body">
+                  <form id="persoForm" novalidate>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">Prénom <span class="required">*</span></label>
+                        <input type="text" name="prenom" class="form-control" required>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Nom <span class="required">*</span></label>
+                        <input type="text" name="nom" class="form-control" required>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">Email <span class="required">*</span></label>
+                        <input type="email" name="email" class="form-control" required>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" name="telephone" class="form-control">
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">Ville</label>
+                        <input type="text" name="ville" class="form-control">
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Pays</label>
+                        <select name="pays_code" class="form-control">
+                          <option value="">— Sélectionner —</option>
+                          <option value="ML">🇲🇱 Mali</option>
+                          <option value="BF">🇧🇫 Burkina Faso</option>
+                          <option value="BJ">🇧🇯 Bénin</option>
+                          <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                          <option value="NG">🇳🇬 Nigeria</option>
+                          <option value="MG">🇲🇬 Madagascar</option>
+                        </select>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="savePerso()">💾 Enregistrer</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sécurité -->
+            <div class="tab-panel" id="tab-securite">
+              <div class="card">
+                <div class="card-header"><h4 class="card-title">🔒 Changer mon mot de passe</h4></div>
+                <div class="card-body">
+                  <form id="pwdForm" novalidate style="max-width:420px">
+                    <div class="form-group">
+                      <label class="form-label">Mot de passe actuel <span class="required">*</span></label>
+                      <div class="input-group">
+                        <input type="password" name="ancien_mdp" id="ancienMdp" class="form-control" required autocomplete="current-password">
+                        <button type="button" class="input-suffix" onclick="togglePwd('ancienMdp',this)">👁️</button>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Nouveau mot de passe <span class="required">*</span></label>
+                      <div class="input-group">
+                        <input type="password" name="nouveau_mdp" id="nouveauMdp" class="form-control" required minlength="8" autocomplete="new-password">
+                        <button type="button" class="input-suffix" onclick="togglePwd('nouveauMdp',this)">👁️</button>
+                      </div>
+                      <div class="form-hint">Minimum 8 caractères, incluant majuscules et chiffres</div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Confirmer le nouveau mot de passe <span class="required">*</span></label>
+                      <div class="input-group">
+                        <input type="password" name="confirm_mdp" id="confirmMdp" class="form-control" required autocomplete="new-password">
+                        <button type="button" class="input-suffix" onclick="togglePwd('confirmMdp',this)">👁️</button>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="changerMdp()">🔒 Changer le mot de passe</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Préférences -->
+            <div class="tab-panel" id="tab-preferences">
+              <div class="card">
+                <div class="card-header"><h4 class="card-title">⚙️ Préférences</h4></div>
+                <div class="card-body">
+                  <form id="prefForm" style="max-width:480px">
+                    <div class="form-group">
+                      <label class="form-label">Langue de l'interface</label>
+                      <div class="lang-selector" style="width:fit-content">
+                        <button class="lang-btn active" id="prefFr" onclick="changerLangPref('fr')">🇫🇷 Français</button>
+                        <button class="lang-btn" id="prefEn" onclick="changerLangPref('en')">🇬🇧 English</button>
+                      </div>
+                    </div>
+                    <div class="section-divider"></div>
+                    <div class="form-group">
+                      <label class="form-label">Notifications</label>
+                      <div class="d-flex flex-column gap-3">
+                        <label class="form-check">
+                          <input type="checkbox" class="form-check-input" name="notif_email" value="1" checked>
+                          <span class="form-check-label">Recevoir les notifications par email</span>
+                        </label>
+                        <label class="form-check">
+                          <input type="checkbox" class="form-check-input" name="notif_sms" value="1">
+                          <span class="form-check-label">Recevoir les notifications par SMS</span>
+                        </label>
+                        <label class="form-check">
+                          <input type="checkbox" class="form-check-input" name="notif_cotisation" value="1" checked>
+                          <span class="form-check-label">Rappels de cotisation</span>
+                        </label>
+                        <label class="form-check">
+                          <input type="checkbox" class="form-check-input" name="notif_decaissement" value="1" checked>
+                          <span class="form-check-label">Mises à jour des décaissements</span>
+                        </label>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-primary mt-4" onclick="savePreferences()">💾 Enregistrer</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Historique connexions -->
+            <div class="tab-panel" id="tab-connexions">
+              <div class="card">
+                <div class="card-header"><h4 class="card-title">📜 Mes dernières connexions</h4></div>
+                <div class="card-body p-0" id="connexionsContainer">
+                  <div class="empty-state"><div class="spinner"></div></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAuth();
+  await initLayout();
+  await loadProfile();
+});
+
+async function loadProfile() {
+  try {
+    const resp = await api.get('/auth/me');
+    if (!resp?.success) return;
+    const user = resp.data.utilisateur || resp.data;
+
+    // Mettre à jour l'affichage de gauche
+    const initiales = `${(user.prenom||'').charAt(0)}${(user.nom||'').charAt(0)}`;
+    document.getElementById('profileAvatar').textContent = initiales;
+    document.getElementById('profileName').textContent = `${user.prenom||''} ${user.nom||''}`;
+    document.getElementById('profileRole').textContent  = user.profil_libelle || user.profil || '—';
+    document.getElementById('profileOrg').textContent   = user.organisation_nom || '';
+
+    document.getElementById('profileInfoRapide').innerHTML = `
+      <div class="info-row"><div class="info-label">Login</div><div class="info-value">${user.login||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Email</div><div class="info-value text-sm">${user.email||'—'}</div></div>
+      <div class="info-row"><div class="info-label">Téléphone</div><div class="info-value">${formatPhone(user.telephone)}</div></div>
+      <div class="info-row"><div class="info-label">Membre depuis</div><div class="info-value text-sm">${formatDate(user.date_creation)}</div></div>
+    `;
+
+    // Remplir le formulaire perso
+    fillForm('persoForm', user);
+
+    // Préférences de langue
+    const lang = localStorage.getItem('omutass_lang') || 'fr';
+    document.getElementById('prefFr').classList.toggle('active', lang === 'fr');
+    document.getElementById('prefEn').classList.toggle('active', lang === 'en');
+
+  } catch { renderDemoProfile(); }
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b => { if (b.getAttribute('onclick')?.includes(tab)) b.classList.add('active'); });
+  if (tab === 'connexions') loadConnexions();
+}
+
+async function savePerso() {
+  if (!validateForm('persoForm')) return;
+  const data = getFormData('persoForm');
+  try {
+    await api.put('/auth/profil', data);
+    showToast('Profil mis à jour !', 'success');
+    await loadProfile();
+  } catch { showToast('Erreur lors de la mise à jour.', 'error'); }
+}
+
+async function changerMdp() {
+  const ancien  = document.getElementById('ancienMdp').value;
+  const nouveau = document.getElementById('nouveauMdp').value;
+  const confirm = document.getElementById('confirmMdp').value;
+
+  if (!ancien || !nouveau || !confirm) { showToast('Remplissez tous les champs.', 'warning'); return; }
+  if (nouveau !== confirm) { showToast('Les mots de passe ne correspondent pas.', 'error'); return; }
+  if (nouveau.length < 8) { showToast('Le nouveau mot de passe doit contenir au moins 8 caractères.', 'warning'); return; }
+
+  try {
+    await api.put('/auth/changer-mdp', { ancien_mdp: ancien, nouveau_mdp: nouveau });
+    document.getElementById('pwdForm').reset();
+    showToast('Mot de passe changé avec succès !', 'success');
+  } catch { showToast('Mot de passe actuel incorrect.', 'error'); }
+}
+
+function changerLangPref(lang) {
+  setLanguage(lang);
+  document.getElementById('prefFr').classList.toggle('active', lang === 'fr');
+  document.getElementById('prefEn').classList.toggle('active', lang === 'en');
+  showToast('Langue mise à jour !', 'success');
+}
+
+async function savePreferences() {
+  const data = getFormData('prefForm');
+  try {
+    await api.put('/auth/preferences', data);
+    showToast('Préférences enregistrées !', 'success');
+  } catch { showToast('Erreur.', 'error'); }
+}
+
+async function loadConnexions() {
+  try {
+    const resp = await api.get('/auth/connexions');
+    const items = resp?.data || [];
+    document.getElementById('connexionsContainer').innerHTML = items.length ? `
+      <div class="table-wrapper"><table class="table table-hover"><thead><tr><th>Date</th><th>IP</th><th>Navigateur</th><th>Statut</th></tr></thead>
+      <tbody>${items.map(c => `
+        <tr>
+          <td class="text-sm">${formatDateTime(c.date)}</td>
+          <td class="text-sm">${c.adresse_ip||'—'}</td>
+          <td class="text-sm text-muted text-truncate" style="max-width:200px">${c.user_agent||'—'}</td>
+          <td><span class="badge ${c.succes ? 'badge-success' : 'badge-danger'}">${c.succes ? '✅ Succès' : '❌ Échec'}</span></td>
+        </tr>
+      `).join('')}</tbody></table></div>
+    ` : `<div class="empty-state"><div class="empty-icon">📜</div><h3>Aucun historique de connexion</h3></div>`;
+  } catch {}
+}
+
+async function uploadAvatar(input) {
+  if (!input.files?.[0]) return;
+  const formData = new FormData();
+  formData.append('avatar', input.files[0]);
+  try {
+    await api.upload('/auth/avatar', formData);
+    showToast('Photo de profil mise à jour !', 'success');
+    // Prévisualisation locale
+    const reader = new FileReader();
+    reader.onload = e => {
+      const avatar = document.getElementById('profileAvatar');
+      avatar.style.backgroundImage = `url(${e.target.result})`;
+      avatar.style.backgroundSize  = 'cover';
+    };
+    reader.readAsDataURL(input.files[0]);
+  } catch { showToast('Erreur lors de l\'upload.', 'error'); }
+}
+
+function togglePwd(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  btn.textContent = isHidden ? '🙈' : '👁️';
+}
+
+function renderDemoProfile() {
+  document.getElementById('profileAvatar').textContent = 'SA';
+  document.getElementById('profileName').textContent   = 'Super Admin';
+  document.getElementById('profileRole').textContent   = 'Administrateur plateforme';
+  document.getElementById('profileInfoRapide').innerHTML = `
+    <div class="info-row"><div class="info-label">Login</div><div class="info-value">superadmin</div></div>
+    <div class="info-row"><div class="info-label">Email</div><div class="info-value">admin@omutass.org</div></div>
+  `;
+  fillForm('persoForm', { prenom: 'Super', nom: 'Admin', email: 'admin@omutass.org' });
+}
+</script>
+</body>
+</html>
